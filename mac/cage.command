@@ -7,7 +7,7 @@ ctl=${here:h}/MacOS/avctl
 say(){ "$ctl" "--say=$1" 2>/dev/null || print -r -- "$1"; }   # in the language of the user
 fail(){ print -ru2 -- "$(say 'The cage did not start:') $(say "$1") ${2:-}"; exit 1; }
 id=$(/usr/bin/plutil -extract CFBundleIdentifier raw "${here:h}/Info.plist") || fail 'Info.plist is missing'
-vault=$("$ctl" --root) && vault=$(builtin cd -P -- "$vault" && pwd -P) || fail 'no vault'
+vault=$("$ctl" --root) && vault=$(builtin cd -P -- "$vault" 2>/dev/null && pwd -P) || fail 'no vault'
 "$ctl" --verify || exit 1
 builtin cd -P -- "$vault" || fail 'the vault is unavailable'
 
