@@ -1,0 +1,39 @@
+(version 1)
+; Everything is closed unless listed. VAULT, CLAUDE, PORT, OPEN and TTY come from cage.command.
+(deny default)
+(import "dyld-support.sb")
+(allow process-exec process-fork)
+(allow process-info* (target same-sandbox))
+(allow signal (target same-sandbox))
+(allow sysctl-read)
+(allow ipc-posix-shm ipc-posix-sem)
+(allow pseudo-tty)
+(allow system-socket)
+; System programs: read only.
+(allow file-read*
+  (literal "/") (subpath "/usr") (subpath "/bin") (subpath "/sbin") (subpath "/System") (subpath "/Library")
+  (subpath "/opt/homebrew") (subpath "/Applications/Xcode.app") (subpath "/private/etc") (subpath "/private/var/db/timezone")
+  (subpath "/private/var/select") (literal "/private/var/db/xcode_select_link") (literal "/dev") (subpath "/dev/fd")
+  (literal "/opt") (literal "/etc") (literal "/var") (literal "/tmp") (subpath (param "CLAUDE")))
+(deny file-read* (subpath "/opt/homebrew/var") (subpath "/Library/Keychains") (subpath "/Library/Preferences") (subpath "/Library/LaunchDaemons") (subpath "/Library/LaunchAgents") (subpath "/Library/Logs"))
+; Folder names on the way to the storage, not their contents.
+(allow file-read-metadata (path-ancestors (param "VAULT")) (path-ancestors (param "CLAUDE")))
+; The storage itself.
+(allow file-read* file-write* (subpath (param "VAULT")))
+(allow file-read* file-write* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty") (literal "/dev/ptmx"))
+; Our own terminal window and terminals created inside the cage. Never the user's other windows.
+(allow file-read* file-write* file-ioctl (literal (param "TTY")) (require-all (regex #"^/dev/ttys[0-9]+$") (extension "com.apple.sandbox.pty")))
+(allow file-read* (literal "/dev/random") (literal "/dev/urandom"))
+(allow file-ioctl (literal "/dev/null") (literal "/dev/tty") (literal "/dev/ptmx") (literal "/dev/dtracehelper"))
+(if (defined? 'TIOCSTI) (deny file-ioctl (ioctl-command TIOCSTI)))
+; Network. No listening: "localhost" here would also accept connections from the local network.
+(if (string=? (param "OPEN") "1") (begin
+  (allow network-outbound (remote tcp "*:443") (remote tcp "*:80") (literal "/private/var/run/mDNSResponder"))
+  (deny network-outbound (remote ip "localhost:*"))))
+; The local Claude proxy. No other service on this Mac.
+(if (not (string=? (param "PORT") "0")) (begin
+  (allow network-outbound (remote ip (string-append "localhost:" (param "PORT"))))))
+(allow mach-lookup
+  (global-name "com.apple.system.opendirectoryd.libinfo") (global-name "com.apple.system.opendirectoryd.membership")
+  (global-name "com.apple.system.notification_center") (global-name "com.apple.system.logger") (global-name "com.apple.logd")
+  (global-name "com.apple.bsd.dirhelper"))
