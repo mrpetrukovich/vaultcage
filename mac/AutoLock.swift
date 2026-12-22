@@ -18,10 +18,10 @@ struct LockSettings: Codable, Equatable {
 
     var summary: String {
         var labels = [String]()
-        if minutes > 0 { labels.append("\(minutes) мин") }
-        if screen { labels.append("экран") }
-        if sleep { labels.append("сон") }
-        return enabled ? labels.joined(separator: " · ") : "выкл."
+        if minutes > 0 { labels.append(T("{n} min", minutes)) }
+        if screen { labels.append(T("screen")) }
+        if sleep { labels.append(T("sleep")) }
+        return enabled ? labels.joined(separator: " · ") : T("off")
     }
 }
 
@@ -117,13 +117,13 @@ struct LockSchedule {
 
     func countdown(_ idle: Int?, now: TimeInterval = 0) -> String {
         if waitingForRelease {
-            return "Повтор через \(max(0, Int(ceil(retryAfter - now)))) с"
+            return T("Next attempt in {n} s", max(0, Int(ceil(retryAfter - now))))
         }
-        guard settings.minutes > 0 else { return "Таймер выключен" }
-        guard let idle else { return "Время простоя недоступно" }
+        guard settings.minutes > 0 else { return T("Timer is off") }
+        guard let idle else { return T("Idle time is unavailable") }
         let remaining = max(0, settings.minutes * 60 - idle)
-        if remaining == 0 { return failure.isEmpty ? "Проверка условий извлечения" : "Извлечение отложено" }
-        return String(format: "До попытки извлечения %02d:%02d", remaining / 60, remaining % 60)
+        if remaining == 0 { return failure.isEmpty ? T("Checking whether the vault can be locked") : T("Locking postponed") }
+        return T("Locks in {n}", String(format: "%02d:%02d", remaining / 60, remaining % 60))
     }
 }
 

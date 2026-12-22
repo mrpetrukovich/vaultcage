@@ -2,34 +2,34 @@
 # Run Claude Code inside a macOS sandbox that opens only the encrypted storage.
 # With arguments, run that command in the same cage (used by the tests).
 set -u
-fail(){ print -u2 "Клетка не запущена: $1"; exit 1; }
 here=${0:A:h}
 ctl=${here:h}/MacOS/avctl
-id=$(/usr/bin/plutil -extract CFBundleIdentifier raw "${here:h}/Info.plist") || fail "нет Info.plist"
-vault=$("$ctl" --root) && vault=$(builtin cd -P -- "$vault" && pwd -P) || fail "нет хранилища"
+say(){ "$ctl" "--say=$1" 2>/dev/null || print -r -- "$1"; }   # in the language of the user
+fail(){ print -ru2 -- "$(say 'The cage did not start:') $(say "$1") ${2:-}"; exit 1; }
+id=$(/usr/bin/plutil -extract CFBundleIdentifier raw "${here:h}/Info.plist") || fail 'Info.plist is missing'
+vault=$("$ctl" --root) && vault=$(builtin cd -P -- "$vault" && pwd -P) || fail 'no vault'
 "$ctl" --verify || exit 1
-builtin cd -P -- "$vault" || fail "хранилище недоступно"
+builtin cd -P -- "$vault" || fail 'the vault is unavailable'
 
 claude=
 for file in ~/.local/bin/claude /opt/homebrew/bin/claude /usr/local/bin/claude; do
   [[ -x $file ]] && { claude=${file:A}; break; }
 done
-[[ -n $claude ]] || fail "Claude Code не найден"
+[[ -n $claude ]] || fail 'Claude Code was not found'
 
 # The route to Anthropic: the local proxy already set up for Claude, otherwise direct.
 proxy=$(/usr/bin/plutil -extract env.HTTPS_PROXY raw ~/.claude/settings.json 2>/dev/null) || proxy=${HTTPS_PROXY:-${https_proxy:-}}
 port=0
 if [[ -n $proxy ]]; then
-  [[ $proxy =~ '^http://(127\.0\.0\.1|localhost):([0-9]+)/?$' ]] || fail "прокси Claude не на этом Mac, такой случай пока не поддерживается"
+  [[ $proxy =~ '^http://(127\.0\.0\.1|localhost):([0-9]+)/?$' ]] || fail 'the Claude proxy is not on this Mac; this is not supported yet'
   port=$match[2]
 fi
-route="только через прокси $proxy"
 internet=$(/usr/bin/defaults read "$id" cageInternet 2>/dev/null) || internet=0
-open=0; [[ $internet == 1 || $port == 0 ]] && { open=1; route=открыт; }
+open=0; [[ $internet == 1 || $port == 0 ]] && open=1
 
 home=$vault/.agent
-[[ ! -L $home && ! -L $home/tmp ]] || fail "папка .agent подменена ссылкой"
-/bin/mkdir -p -m 700 "$home/tmp" || fail "нет места для настроек агента"
+[[ ! -L $home && ! -L $home/tmp ]] || fail 'the .agent folder was replaced by a link'
+/bin/mkdir -p -m 700 "$home/tmp" || fail 'no space for the agent settings'
 
 # Files the user later runs outside the cage must not be changed from inside it.
 quote(){ local s=${1//\\/\\\\}; print -r -- "\"${s//\"/\\\"}\""; }
@@ -40,11 +40,11 @@ list=~/Library/Application\ Support/VaultCage/cage-readonly
 if [[ -e $list ]]; then
   while IFS= read -r line || [[ -n $line ]]; do
     [[ -z $line ]] && continue
-    [[ $line != /* && /$line/ != */(.|..)/* && -e $vault/$line ]] || fail "неверная строка в cage-readonly: $line"
+    [[ $line != /* && /$line/ != */(.|..)/* && -e $vault/$line ]] || fail 'invalid line in cage-readonly:' "$line"
     protect+=("$vault/$line" "${${:-$vault/$line}:A}")
-  done < "$list" || fail "cage-readonly не читается"
+  done < "$list" || fail 'cage-readonly cannot be read'
 fi
-rules=$(<"$here/cage.sb") || fail "нет cage.sb"
+rules=$(<"$here/cage.sb") || fail 'cage.sb is missing'
 for file in $protect; do
   [[ $file == $vault/* ]] || continue
   rules+=$'\n'"(deny file-write* (subpath $(quote "$file")))"
@@ -69,10 +69,11 @@ if (( port )); then
 fi
 if [[ $# == 0 ]]; then
   set -- "$claude"
-  print "Клетка: агент видит только $vault. Интернет: $route."
+  print -r -- "$(say 'Cage. The agent sees only this folder:') $vault"
+  if (( open )); then say 'Internet: open to all websites'; else print -r -- "$(say 'Internet: only through the proxy') $proxy"; fi
   if [[ $open == 1 && $internet != 1 ]]; then
-    print "На этом Mac нет локального прокси, поэтому клетка открывает выход на все сайты, хотя галочка «Интернет в клетке» снята."
-    read -r "?Enter — продолжить, Ctrl-C — отменить: " || exit 1
+    say 'This Mac has no local proxy, so the cage opens all websites although “Internet in the Cage” is off.'
+    read -r "?$(say 'Enter: continue, Ctrl-C: cancel') " || exit 1
   fi
 fi
 [[ $1 == claude ]] && { shift; set -- "$claude" "$@"; }

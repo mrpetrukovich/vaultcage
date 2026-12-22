@@ -5,7 +5,7 @@
 B=$(mktemp -d /private/tmp/av-cage.XXXXXX); V="$B/Vault"; F=0; ID=local.vaultcage.cagetest.$$; L=cage.test.$$
 real_claude=$(readlink -f ~/.local/bin/claude 2>/dev/null)
 ditto "$1" "$B/VaultCage.app"; plutil -replace CFBundleIdentifier -string $ID "$B/VaultCage.app/Contents/Info.plist"
-export HOME=$B CFFIXED_USER_HOME=$B; cage="$B/VaultCage.app/Contents/Resources/cage.command"
+export HOME=$B CFFIXED_USER_HOME=$B VAULTCAGE_LANG=en; cage="$B/VaultCage.app/Contents/Resources/cage.command"
 ok(){ if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; F=1; fi; }
 in_(){ "$cage" "$@"; }
 no(){ local t=$1; shift; "$@" >/dev/null 2>&1 || { sleep 3; "$@" >/dev/null 2>&1; } || { ok 1 "outside control: $t"; return; }; ! in_ "$@" >/dev/null 2>&1; ok $? "denied: $t"; }
@@ -14,7 +14,7 @@ trap 'kill $(jobs -p) 2>/dev/null; hdiutil detach -quiet -force "$V" 2>/dev/null
 mkdir -p "$V" "$B/.local/bin" "$B/.claude" "$B/.ssh" "$B/Library/Application Support/VaultCage"; cp /usr/bin/true "$B/.local/bin/claude"
 [ -z "$LIVE" ] || ln -sf "$real_claude" "$B/.local/bin/claude"
 p=$(uuidgen); printf %s "$p" | hdiutil create -quiet -size 300m -fs APFS -volname Cage -type SPARSEBUNDLE -encryption AES-256 -stdinpass "$B/Vault.sparsebundle" || exit 1
-refused "closed storage" "не под"
+refused "closed storage" "not open"
 printf %s "$p" | hdiutil attach -quiet -nobrowse -stdinpass -mountpoint "$V" "$B/Vault.sparsebundle" || exit 1
 python3 -I - > "$B/ports" <<'P' &
 import http.server as h,threading
@@ -70,12 +70,12 @@ raise SystemExit(os.waitpid(p,0)[1]!=0)'
 no "typing into the terminal (TIOCSTI)" python3 -c "$S"
 for a in 0.0.0.0 127.0.0.1; do no "listening on $a" python3 -c "import socket;s=socket.socket();s.bind(('$a',0));s.listen()"; done
 defaults write $ID cageInternet -bool true; no "internet on: another local service" /usr/bin/curl -fsS -m 5 --noproxy '*' -o /dev/null http://127.0.0.1:$OTHER/; no "internet on: outside file" /bin/cat "$B/outside"; defaults write $ID cageInternet -bool false
-echo '{"env":{"HTTPS_PROXY":"http://user:pw@10.0.0.1:3128"}}' > "$B/.claude/settings.json.r"; cp "$B/.claude/settings.json" "$B/s"; mv "$B/.claude/settings.json.r" "$B/.claude/settings.json"; refused "remote proxy, not bypassed" "прокси Claude"; echo '{}' > "$B/.claude/settings.json"
+echo '{"env":{"HTTPS_PROXY":"http://user:pw@10.0.0.1:3128"}}' > "$B/.claude/settings.json.r"; cp "$B/.claude/settings.json" "$B/s"; mv "$B/.claude/settings.json.r" "$B/.claude/settings.json"; refused "remote proxy, not bypassed" "Claude proxy"; echo '{}' > "$B/.claude/settings.json"
 if [ -z "$LIVE" ]; then
  # A Mac without any proxy. Claude is a stub here (/usr/bin/true), nothing goes online.
- bare(){ env -i HOME="$B" CFFIXED_USER_HOME="$B" PATH=/usr/bin:/bin "$cage"; }
- bare </dev/null > "$B/err" 2>&1; [ $? != 0 ] && grep -q "нет локального прокси" "$B/err"; ok $? "no proxy: warns and waits"
- echo | bare > "$B/err" 2>&1 && grep -q "нет локального прокси" "$B/err"; ok $? "no proxy: Enter continues"
+ bare(){ env -i VAULTCAGE_LANG=en HOME="$B" CFFIXED_USER_HOME="$B" PATH=/usr/bin:/bin "$cage"; }
+ bare </dev/null > "$B/err" 2>&1; [ $? != 0 ] && grep -q "no local proxy" "$B/err"; ok $? "no proxy: warns and waits"
+ echo | bare > "$B/err" 2>&1 && grep -q "no local proxy" "$B/err"; ok $? "no proxy: Enter continues"
 fi
 cp "$B/s" "$B/.claude/settings.json"
 [ -z "$2" ] || . "$2"

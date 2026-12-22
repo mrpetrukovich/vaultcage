@@ -78,13 +78,13 @@ func TestLocations(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	if location(root, root) != "внутри папки" || location(root, other) != "вне папки" {
+	if location(root, root) != inside || location(root, other) != outside {
 		t.Fatal("path prefix")
 	}
-	if location(root, filepath.Join(root, "absent")) != "путь не найден" {
+	if location(root, filepath.Join(root, "absent")) != missing {
 		t.Fatal("missing")
 	}
-	if location(root, "relative") != "неизвестно" {
+	if location(root, "relative") != unknown {
 		t.Fatal("relative")
 	}
 	t.Setenv("CLAUDE_CONFIG_DIR", root)
@@ -95,7 +95,7 @@ func TestLocations(t *testing.T) {
 		}
 	}
 	text, e := auditText(root)
-	if e != nil || strings.Contains(text, "do-not-display") || strings.Contains(text, dir) || !strings.Contains(text, "внутри папки") || !strings.Contains(text, "вне папки") {
+	if e != nil || strings.Contains(text, "do-not-display") || strings.Contains(text, dir) || !strings.Contains(text, inside) || !strings.Contains(text, outside) {
 		t.Fatal(e, text)
 	}
 }

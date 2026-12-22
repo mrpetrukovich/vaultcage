@@ -24,6 +24,10 @@ func start(args []string) error {
 			if image, ok := strings.CutPrefix(args[0], "--choose-vault="); ok {
 				return chooseVault(home, image)
 			}
+			if text, ok := strings.CutPrefix(args[0], "--say="); ok {
+				fmt.Println(tr(text))
+				return nil
+			}
 			if name, ok := strings.CutPrefix(args[0], "--create-vault="); ok {
 				return createVault(home, name, os.Stdin)
 			}
@@ -46,7 +50,7 @@ func start(args []string) error {
 }
 func startMac(args []string) error {
 	if len(args) != 1 {
-		return errors.New("Требуется действие.")
+		return message("An action is required.")
 	}
 	p, err := newPlatform(true)
 	if err != nil {
@@ -124,7 +128,7 @@ func startMac(args []string) error {
 		}
 		if !plan.ready {
 			if plan.detail == waitingDetail {
-				return errors.New("Образ всё ещё подключён без папки. Проверьте Дисковую утилиту.")
+				return message("The image is still attached without a folder. Check Disk Utility.")
 			}
 			return nil
 		}
@@ -136,7 +140,7 @@ func startMac(args []string) error {
 	if threshold := idleThreshold(args[0]); threshold > 0 {
 		return m.closeVolume(threshold, "")
 	}
-	return errors.New("Неизвестное действие.")
+	return message("Unknown action.")
 }
 
 func (m mac) external() bool {
@@ -191,7 +195,7 @@ func idleEnough(data []byte, threshold time.Duration) bool {
 func idleCheck(threshold time.Duration) error {
 	b, e := exec.Command("/usr/sbin/ioreg", "-c", "IOHIDSystem", "-r", "-d", "1").Output()
 	if e != nil || !hidPattern.Match(b) {
-		return errors.New("Время простоя Mac недоступно. Проверьте Vault.")
+		return message("Mac idle time is unavailable. Check the vault “{v}”.")
 	}
 	if !idleEnough(b, threshold) {
 		return cancelled
@@ -212,14 +216,14 @@ type volumeUsers struct {
 
 func (u volumeUsers) summary() string {
 	if u.count == 0 {
-		return "Открытых файлов и рабочих папок на Vault не обнаружено."
+		return tr("No open files or working folders in the vault “{v}”.")
 	}
-	message := fmt.Sprintf("Vault занят. Процессов с открытыми файлами или рабочими папками на томе — %d.", u.count)
+	message := fmt.Sprintf(tr("The vault “{v}” is in use. Programs with open files or working folders in it: %d."), u.count)
 	if u.claude {
-		message += " Среди них Claude."
+		message += " " + tr("Claude is among them.")
 	}
 	if u.codex {
-		message += " Среди них Codex."
+		message += " " + tr("Codex is among them.")
 	}
 	return message
 }
@@ -234,7 +238,7 @@ func holderName(command string) string {
 	return command
 }
 
-var usageUnknown = errors.New("Не удалось проверить занятость Vault. Извлечение отменено.")
+var usageUnknown = message("Could not check whether the vault “{v}” is in use. Locking cancelled.")
 
 // Only request process IDs and command labels, never file paths or command lines.
 // The helper keeps a directory descriptor open during the scan. Seeing it is a
@@ -321,7 +325,7 @@ func (m mac) attachment(s snapshot, device string) string {
 
 func permitClose(session, expected string) error {
 	if expected != "" && session != expected {
-		return errors.New("Подключение Vault изменилось. Отложенная блокировка отменена.")
+		return message("The vault “{v}” was reconnected. The delayed lock is cancelled.")
 	}
 	return nil
 }
@@ -343,7 +347,7 @@ var wholeDisk = regexp.MustCompile(`^/dev/disk[0-9]+$`)
 // partition map identifies its backing device. Never derive it by number.
 func imageEjectPlan(img image, root string) (ejectPlan, error) {
 	var plan ejectPlan
-	invalid := errors.New("Не удалось однозначно определить устройство образа Vault. Извлечение отменено.")
+	invalid := message("Could not identify the disk of the vault “{v}”. Locking cancelled.")
 	if !img.Encrypted {
 		return ejectPlan{}, invalid
 	}
@@ -396,21 +400,21 @@ var ejectCode = regexp.MustCompile(`(?:^|[^0-9])(-[0-9]{4,8})\b`)
 func ejectFailure(output []byte, exit int, session string, idle bool) error {
 	// Do not display diskutil output. It can contain private paths and process names.
 	text := strings.ToLower(string(output))
-	code := fmt.Sprintf("Код выхода diskutil %d.", exit)
+	code := fmt.Sprintf(tr("diskutil exit code: %d."), exit)
 	if match := ejectCode.FindStringSubmatch(text); match != nil {
-		code = "Код macOS " + match[1] + "."
+		code = fmt.Sprintf(tr("macOS code: %s."), match[1])
 	}
 	switch {
 	case strings.Contains(text, "diskmanagement framework"), strings.Contains(text, "diskarbitration framework"):
-		return errors.New("Служба управления дисками macOS недоступна. " + code)
+		return errors.New(tr("The macOS disk service is unavailable.") + " " + code)
 	case strings.Contains(text, "not permitted"), strings.Contains(text, "permission denied"), strings.Contains(text, "not authorized"), strings.Contains(text, "недостаточно прав"):
-		return errors.New("macOS запретила извлечение Vault. Проверьте права приложения. " + code)
+		return errors.New(tr("macOS refused to lock the vault “{v}”. Check the app permissions.") + " " + code)
 	case strings.Contains(text, "resource busy"), strings.Contains(text, "is busy"), strings.Contains(text, "in use"), strings.Contains(text, "dissented by pid"), strings.Contains(text, "занят"), strings.Contains(text, "0xf8da0002"):
-		return blockedClose("macOS сообщает, что Vault используется. "+code, session, idle)
+		return blockedClose(tr("macOS reports that the vault “{v}” is in use.")+" "+code, session, idle)
 	case strings.Contains(text, "could not find disk"), strings.Contains(text, "no such device"), strings.Contains(text, "not found"):
-		return errors.New("Устройство Vault недоступно. Обновите статус. " + code)
+		return errors.New(tr("The disk of the vault “{v}” was not found. Refresh the status.") + " " + code)
 	}
-	return errors.New("macOS не подтвердила извлечение Vault. " + code + " Обновите статус замка.")
+	return errors.New(tr("macOS did not confirm that the vault “{v}” is locked. Refresh the status.") + " " + code)
 }
 
 func ejectCommand(device string) *exec.Cmd {
@@ -423,11 +427,11 @@ func ejectCommand(device string) *exec.Cmd {
 func (m mac) verifyDetached(after snapshot) error {
 	for _, img := range after.Images {
 		if img.Path == m.image {
-			return errors.New("Образ всё ещё подключён.")
+			return message("The image is still attached.")
 		}
 		for _, v := range img.Entities {
 			if v.Mount == m.root {
-				return errors.New("Папка занята другим томом.")
+				return message("The folder is used by another volume.")
 			}
 		}
 	}
@@ -438,7 +442,7 @@ func (m mac) verifyDetached(after snapshot) error {
 // Timers and screen lock use closeVolume and never force.
 func (m mac) forceClose(kill bool) error {
 	if !m.external() {
-		return errors.New("Запустите приложение с другого диска, за пределами Vault.")
+		return message("Run the app from another disk, outside the vault “{v}”.")
 	}
 	s, err := readImages()
 	if err != nil {
@@ -461,7 +465,7 @@ func (m mac) forceClose(kill bool) error {
 		return err
 	}
 	if again, e := m.ejectPlan(next); e != nil || again != plan || m.attachment(next, again.volume) != m.attachment(s, plan.volume) {
-		return errors.New("Устройство или том Vault изменились. Извлечение отменено.")
+		return message("The disk of the vault “{v}” has changed. Locking cancelled.")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -478,14 +482,14 @@ func (m mac) forceClose(kill bool) error {
 		}
 		if n == 12 {
 			if detachErr != nil {
-				return errors.New("macOS не отключила Vault даже принудительно. Диск остаётся доступным.")
+				return message("macOS could not disconnect the vault “{v}” even by force. It is still open.")
 			}
-			return fmt.Errorf("Отключение не подтверждено. %w", e)
+			return fmt.Errorf("%w %w", message("Locking is not confirmed."), e)
 		}
 		time.Sleep(250 * time.Millisecond)
 	}
 	if scanErr != nil {
-		fmt.Println(m.named("Vault отключён. Список программ получить не удалось, часть из них могла остаться открытой."))
+		fmt.Println(m.named(tr("The vault “{v}” is locked. The list of programs was unavailable, so some of them may still be running.")))
 	}
 	return nil
 }
@@ -507,7 +511,7 @@ func (m mac) lidClose() error {
 			return nil
 		}
 		if !plan.ready {
-			err = errors.New("Образ всё ещё подключён без папки. Проверьте Дисковую утилиту.")
+			err = message("The image is still attached without a folder. Check Disk Utility.")
 			continue
 		}
 		if err = m.forceClose(false); err == nil {
@@ -526,7 +530,7 @@ func (m mac) closeVolume(threshold time.Duration, expected string) error {
 		}
 	}
 	if !m.external() {
-		return errors.New("Запустите приложение с другого диска, за пределами Vault.")
+		return message("Run the app from another disk, outside the vault “{v}”.")
 	}
 	s, e := readImages()
 	if e != nil {
@@ -560,7 +564,7 @@ func (m mac) closeVolume(threshold time.Duration, expected string) error {
 			return "", err
 		}
 		if actual != plan {
-			return "", errors.New("Устройство или том Vault изменились. Извлечение отменено.")
+			return "", message("The disk of the vault “{v}” has changed. Locking cancelled.")
 		}
 		if err := permitClose(m.attachment(next, actual.volume), session); err != nil {
 			return "", err
@@ -573,7 +577,7 @@ func (m mac) closeVolume(threshold time.Duration, expected string) error {
 		}
 		var exit *exec.ExitError
 		if !errors.As(err, &exit) {
-			return errors.New("Не удалось запустить diskutil. Проверьте состояние Vault.")
+			return message("Could not start diskutil. Check the vault “{v}”.")
 		}
 		after, readErr := readImages()
 		if readErr != nil {
@@ -584,7 +588,7 @@ func (m mac) closeVolume(threshold time.Duration, expected string) error {
 		}
 		still, planErr := m.ejectPlan(after)
 		if planErr != nil || still != plan || m.attachment(after, still.volume) != session {
-			return errors.New("Состояние Vault изменилось во время извлечения. Обновите статус замка.")
+			return message("The vault “{v}” changed while it was being locked. Refresh the status.")
 		}
 		return ejectFailure(output, exit.ExitCode(), session, auto)
 	}, func() error {
@@ -613,7 +617,7 @@ func detachChecked(id string, auto bool, free, idle func() error, current func()
 		return e
 	}
 	if actual != id || !diskName.MatchString(id) {
-		return errors.New("Изменился идентификатор тома.")
+		return message("The disk identifier has changed.")
 	}
 	if auto {
 		if e = idle(); e != nil {
@@ -624,7 +628,7 @@ func detachChecked(id string, auto bool, free, idle func() error, current func()
 		return e
 	}
 	if e = verify(); e != nil {
-		return fmt.Errorf("Отключение не подтверждено. %w", e)
+		return fmt.Errorf("%w %w", message("Locking is not confirmed."), e)
 	}
 	return nil
 }

@@ -13,7 +13,7 @@ func TestVaultSetting(t *testing.T) {
 	if err != nil || m.root != filepath.Join(home, "Vault") || m.image != filepath.Join(home, "Vault.sparsebundle") {
 		t.Fatal(m, err)
 	}
-	if m.named("Vault ~/Vault") != "Vault ~/Vault" {
+	if m.named("“{v}” {path}") != "“Vault” ~/Vault" {
 		t.Fatal("default name changed")
 	}
 	if err := os.MkdirAll(filepath.Dir(vaultFile(home)), 0700); err != nil {
@@ -38,7 +38,7 @@ func TestVaultSetting(t *testing.T) {
 		if ok != (err == nil) {
 			t.Fatal(text, err)
 		}
-		if ok && (m.root != filepath.Join(home, "Моя работа") || m.named("Vault занят. Папка ~/Vault") != "Диск «Моя работа» занят. Папка ~/Моя работа") {
+		if ok && (m.root != filepath.Join(home, "Моя работа") || m.named("«{v}» {path} {image}") != "«Моя работа» ~/Моя работа "+text) {
 			t.Fatal(m, m.named("Vault"))
 		}
 	}

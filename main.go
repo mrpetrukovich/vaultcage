@@ -17,8 +17,8 @@ type platform interface {
 	reveal() error
 }
 
-var cancelled = errors.New("отменено")
-var closed = errors.New("Доступ к папке не подтверждён. Запуск отменён.")
+var cancelled = message("cancelled")
+var closed = message("The vault is not open. Launch cancelled.")
 
 func ensure(p platform, allowConnect bool) error {
 	s, err := p.inspect()
@@ -54,26 +54,34 @@ func run(p platform, statusOnly bool) (string, error) {
 	return "", p.reveal()
 }
 
+const (
+	inside   = "inside the vault"
+	outside  = "outside the vault"
+	missing  = "path not found"
+	noAccess = "no access"
+	unknown  = "unknown"
+)
+
 func location(root, path string) string {
 	if !filepath.IsAbs(path) {
-		return "неизвестно"
+		return unknown
 	}
 	resolved, e := filepath.EvalSymlinks(path)
 	if e != nil {
 		if os.IsNotExist(e) {
-			return "путь не найден"
+			return missing
 		}
-		return "нет доступа"
+		return noAccess
 	}
 	base, e := filepath.EvalSymlinks(root)
 	if e != nil {
-		return "нет доступа"
+		return noAccess
 	}
 	rel, e := filepath.Rel(base, resolved)
 	if e != nil || !filepath.IsLocal(rel) {
-		return "вне папки"
+		return outside
 	}
-	return "внутри папки"
+	return inside
 }
 
 func main() {

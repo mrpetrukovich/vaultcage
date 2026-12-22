@@ -18,9 +18,6 @@ struct Vault: Decodable {
     var name = "Vault"
     var root = ""
     var exists = true
-    var label: String { name == "Vault" ? "Vault" : "диск «\(name)»" }
-    var title: String { name == "Vault" ? "Vault" : "Диск «\(name)»" }   // sentence start
-    var place: String { name == "Vault" ? "Vault" : "диске «\(name)»" }  // after «на»
 
     static func load() -> Vault {
         let reply = execute("--vault")
@@ -28,7 +25,7 @@ struct Vault: Decodable {
         return value ?? Vault(exists: false)
     }
 }
-var vault = Vault()
+var vault = Vault() { didSet { vaultName = vault.name } }
 
 func execute(_ action: String, input: String? = nil) -> Reply {
     let p = Process()
@@ -40,7 +37,7 @@ func execute(_ action: String, input: String? = nil) -> Reply {
     p.standardError = pipe
     let secret = input.map { _ in Pipe() }
     if let secret { p.standardInput = secret }
-    do { try p.run() } catch { return Reply(ok: false, text: "Не удалось запустить проверку \(vault.label).") }
+    do { try p.run() } catch { return Reply(ok: false, text: T("Could not start the check of the vault “{v}”.")) }
     if let secret, let input {
         try? secret.fileHandleForWriting.write(contentsOf: Data(input.utf8))
         try? secret.fileHandleForWriting.close()
@@ -74,10 +71,10 @@ func checkMenuLocation() -> Bool {
 func showInstallInstructions() {
     NSApp.activate(ignoringOtherApps: true)
     let dialog = NSAlert()
-    dialog.messageText = "Скопируйте VaultCage в «Программы»"
-    dialog.informativeText = "Сейчас приложение находится на \(vault.place). Когда диск отключится, замок может исчезнуть. В Finder скопируйте выделенное приложение в «Программы» на основном диске и запустите копию оттуда. \(vault.title) останется подключённым."
-    dialog.addButton(withTitle: "Показать в Finder")
-    dialog.addButton(withTitle: "Закрыть")
+    dialog.messageText = T("Move VaultCage to Applications")
+    dialog.informativeText = T("The app is inside the vault “{v}”. When the vault is locked, the lock icon may disappear. In Finder, copy the selected app to Applications on the main disk and start that copy. The vault “{v}” stays open.")
+    dialog.addButton(withTitle: T("Show in Finder"))
+    dialog.addButton(withTitle: T("Close"))
     if dialog.runModal() == .alertFirstButtonReturn {
         NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications", isDirectory: true))
         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
@@ -109,8 +106,8 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let settings = LockSettings.decode(saved) {
             protection.settings = settings
         } else {
-            let yes = alert("Включить автоблокировку \(vault.label)?",
-                "Предлагаем извлекать \(vault.label) через 15 минут без ввода на Mac, при блокировке экрана, закрытии крышки и переходе в сон. При закрытии крышки диск отключается силой, несохранённое может пропасть. В остальных случаях занятый диск может остаться доступным. Выбор сохранится. Настройки доступны в меню замка.", confirm: "Включить")
+            let yes = alert(T("Turn on automatic locking for “{v}”?"),
+                T("The vault can lock after 15 minutes without input on this Mac, on screen lock, on sleep and when you close the lid. Closing the lid disconnects it by force, so unsaved work may be lost. In other cases a vault in use may stay open. You can change this later in the lock menu."), confirm: T("Turn on"))
             saveSettings(yes ? LockSettings(minutes: 15, screen: true, sleep: true) : LockSettings())
         }
         protection.lid(MacSensors.lidClosed())
@@ -136,7 +133,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard volume?.ready == true else { return }
         let label = protection.countdown(idle, now: now)
         countdownRow?.title = label
-        item.button?.toolTip = "VaultCage · " + (protection.waitingForRelease || protection.failure.isEmpty ? label : "Извлечение не подтверждено")
+        item.button?.toolTip = "VaultCage · " + (protection.waitingForRelease || protection.failure.isEmpty ? label : T("Locking is not confirmed"))
     }
 
     @objc private func screenLocked(_ notification: Notification) {
@@ -182,19 +179,19 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func lockFailed(_ reason: String, session: String? = nil) {
-        let text = reason.isEmpty ? "Проверьте, остался ли \(vault.label) доступным." : reason
+        let text = reason.isEmpty ? T("Check whether the vault “{v}” is still open.") : reason
         guard protection.record(text, now: now, session: session) else { return }
         let content = UNMutableNotificationContent()
         content.title = "VaultCage"
         content.body = session == nil
-            ? "Извлечение не подтверждено. Диск может оставаться доступным. Проверьте меню замка."
-            : "Диск занят и остаётся доступным. Повтор через 30 секунд. Отменить ожидание можно в меню замка."
+            ? T("Locking is not confirmed. The vault may still be open. Check the lock menu.")
+            : T("The vault is in use and stays open. Next attempt in 30 seconds. You can cancel it in the lock menu.")
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "Vault-close-failed", content: content, trigger: nil), withCompletionHandler: nil)
     }
 
     private func lockOptions() {
         let settings = protection.settings
-        let parent = add("Автоблокировка · " + settings.summary, "lock.clock")
+        let parent = add(T("Automatic locking: {n}", settings.summary), "lock.clock")
         parent.isEnabled = !busy
         let options = NSMenu()
         options.autoenablesItems = false
@@ -207,11 +204,11 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             options.addItem(row)
         }
         for n in LockSettings.choices {
-            choice(n == 0 ? "Без таймера" : "После \(n) мин простоя Mac", "timer-\(n)", settings.minutes == n)
+            choice(n == 0 ? T("No timer") : T("After {n} min without input", n), "timer-\(n)", settings.minutes == n)
         }
         options.addItem(.separator())
-        choice("При блокировке экрана", "lock-screen", settings.screen)
-        choice("При закрытии крышки (силой) и переходе в сон", "lock-sleep", settings.sleep)
+        choice(T("On screen lock"), "lock-screen", settings.screen)
+        choice(T("On lid close (by force) and sleep"), "lock-sleep", settings.sleep)
         parent.submenu = options
     }
 
@@ -230,16 +227,16 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func chooseVault() {
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = "Хранилище для агентов"
-        a.informativeText = (vault.exists ? "Сейчас: ~/\(vault.name)." : "Хранилище ещё не выбрано.") + "\n\nХранилище — это зашифрованный образ диска. Пока он открыт, файлы лежат в папке с тем же именем. Когда закрыт, без пароля их не прочитать."
-        a.addButton(withTitle: "Создать новое…")
-        a.addButton(withTitle: "Выбрать готовое…")
-        a.addButton(withTitle: "Отмена")
+        a.messageText = T("A vault for your agents")
+        a.informativeText = (vault.exists ? T("Current vault: {path}.") : T("No vault yet.")) + "\n\n" + T("A vault is an encrypted disk image. While it is open, its files are in a folder with the same name. When it is locked, they cannot be read without the password.")
+        a.addButton(withTitle: T("Create New…"))
+        a.addButton(withTitle: T("Choose Existing…"))
+        a.addButton(withTitle: T("Cancel"))
         switch a.runModal() {
         case .alertFirstButtonReturn: createVault()
         case .alertSecondButtonReturn:
             let panel = NSOpenPanel()
-            panel.message = "Выберите зашифрованный образ .sparsebundle"
+            panel.message = T("Choose an encrypted .sparsebundle image")
             panel.canChooseDirectories = true
             panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser
             if panel.runModal() == .OK, let url = panel.url { useVault(execute("--choose-vault=" + url.path)) }
@@ -249,26 +246,26 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func createVault() {
         let name = NSTextField(string: "Vault"), first = NSSecureTextField(), second = NSSecureTextField()
-        name.placeholderString = "Имя"
-        first.placeholderString = "Пароль, не короче 8 символов"
-        second.placeholderString = "Пароль ещё раз"
-        for (field, label) in [(name, "Имя хранилища"), (first, "Пароль"), (second, "Повтор пароля")] { field.setAccessibilityLabel(label) }
+        name.placeholderString = T("Name")
+        first.placeholderString = T("Password, at least 8 characters")
+        second.placeholderString = T("Password again")
+        for field in [name, first, second] { field.setAccessibilityLabel(field.placeholderString) }
         let form = NSStackView(views: [name, first, second])
         form.orientation = .vertical
         form.frame = NSRect(x: 0, y: 0, width: 280, height: 88)
         for field in [name, first, second] { field.widthAnchor.constraint(equalToConstant: 280).isActive = true }
         while true {
             let a = NSAlert()
-            a.messageText = "Новое хранилище"
-            a.informativeText = "Появится в домашней папке. Место занимают только ваши файлы, предел 200 ГБ.\n\nЗапишите пароль в надёжное место. Восстановить его нельзя, без него файлы не открыть."
+            a.messageText = T("New vault")
+            a.informativeText = T("It will appear in your home folder. It takes only as much space as your files, up to 200 GB.\n\nWrite the password down in a safe place. It cannot be recovered, and without it the files cannot be opened.")
             a.accessoryView = form
-            a.addButton(withTitle: "Создать")
-            a.addButton(withTitle: "Отмена")
+            a.addButton(withTitle: T("Create"))
+            a.addButton(withTitle: T("Cancel"))
             a.window.initialFirstResponder = name
             guard a.runModal() == .alertFirstButtonReturn else { return }
             let password = first.stringValue
             guard password == second.stringValue else {
-                alert("Пароли не совпали", "Введите пароль ещё раз.")
+                alert(T("The passwords do not match"), T("Enter the password again."))
                 (first.stringValue, second.stringValue) = ("", "")
                 continue
             }
@@ -279,10 +276,10 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func useVault(_ reply: Reply) {
-        guard reply.ok else { alert("Хранилище не изменено", reply.text); return }
+        guard reply.ok else { alert(T("The vault was not changed"), reply.text); return }
         vault = Vault.load()
         (failedCheck, warning) = ("", "")
-        if alert("Хранилище ~/\(vault.name) готово", "Открыть его сейчас? macOS спросит пароль.", confirm: "Открыть") {
+        if alert(T("The vault {path} is ready"), T("Open it now? macOS will ask for the password."), confirm: T("Open")) {
             checking = false
             performAction("--prepare")
         } else { refresh() }
@@ -331,52 +328,52 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let active = !busy && !checking
         let pending = volume?.pendingMount == true
         let status: String
-        if busy { status = "Выполняется действие…" }
-        else if volume == nil { status = checking ? "Проверка…" : "Требуется проверка" }
-        else if protection.waitingForRelease { status = "\(vault.title) занят · ожидаем освобождения" }
-        else if !protection.failure.isEmpty { status = "Извлечение не подтверждено" }
-        else if pending { status = "\(vault.title) подключён без папки" }
-        else { status = ready ? "\(vault.title) подключён" : "\(vault.title) отключён" }
+        if busy { status = T("Working…") }
+        else if volume == nil { status = checking ? T("Checking…") : T("A check is needed") }
+        else if protection.waitingForRelease { status = T("“{v}” is in use, waiting to lock") }
+        else if !protection.failure.isEmpty { status = T("Locking is not confirmed") }
+        else if pending { status = T("“{v}” is attached without a folder") }
+        else { status = ready ? T("“{v}” is open") : T("“{v}” is locked") }
         let icon = volume == nil || pending || !warning.isEmpty || !protection.failure.isEmpty ? "exclamationmark.triangle" : (ready ? "lock.open" : "lock")
         item.button?.image = NSImage(systemSymbolName: icon, accessibilityDescription: "VaultCage. "+status)
-        item.button?.title = item.button?.image == nil ? "AV" : ""
+        item.button?.title = item.button?.image == nil ? "VC" : ""
         item.button?.toolTip = "VaultCage · "+status
         item.button?.setAccessibilityLabel("VaultCage. "+status)
         menu.removeAllItems()
         add(status, icon)
-        if ready { add("Зашифрованный образ · ~/\(vault.name)") }
+        if ready { add(T("Encrypted image · {path}")) }
         countdownRow = nil
         if ready && (protection.settings.minutes > 0 || protection.waitingForRelease) {
             countdownRow = add(protection.countdown(idle, now: now), "timer")
         }
         if protection.waitingForRelease {
-            add("Отменить отложенную блокировку", "xmark.circle", "cancel-retry", "", !busy)
+            add(T("Cancel Delayed Lock"), "xmark.circle", "cancel-retry", "", !busy)
         }
-        if !failedCheck.isEmpty || !warning.isEmpty || !protection.failure.isEmpty { add("Что произошло…","info.circle","error") }
+        if !failedCheck.isEmpty || !warning.isEmpty || !protection.failure.isEmpty { add(T("What Happened…"),"info.circle","error") }
         menu.addItem(.separator())
         if ready {
-            add("Заблокировать \(vault.label)…","lock","--close","e",active && separate)
-            add("Закрыть срочно…","exclamationmark.lock","--close-force","",!busy && separate)
-            add("Проверить занятость \(vault.label)", "info.circle", "--usage", "", active)
-            add("Открыть в Finder","folder","--open","o",active)
+            add(T("Lock “{v}”…"),"lock","--close","e",active && separate)
+            add(T("Lock by Force…"),"exclamationmark.lock","--close-force","",!busy && separate)
+            add(T("What Is Using “{v}”"), "info.circle", "--usage", "", active)
+            add(T("Open in Finder"),"folder","--open","o",active)
         } else {
-            add(pending ? "Подключить том в ~/\(vault.name)…" : "Разблокировать \(vault.label)…","lock.open","--prepare","o",active && volume != nil)
-            if !vault.exists { add("Выбрать или создать хранилище…","externaldrive.badge.plus","vault","",active) }
+            add(pending ? T("Mount in {path}…") : T("Unlock “{v}”…"),"lock.open","--prepare","o",active && volume != nil)
+            if !vault.exists { add(T("Create or Choose a Vault…"),"externaldrive.badge.plus","vault","",active) }
         }
         menu.addItem(.separator())
-        add("Запустить Claude Code","terminal","claude","1",active && volume != nil)
-        add("Запустить Claude в клетке","shield.lefthalf.filled","cage","3",active && volume != nil)
-        add("Интернет в клетке","network","cage-internet","",!busy).state = UserDefaults.standard.bool(forKey: "cageInternet") ? .on : .off
-        add("Запустить Codex","terminal","codex","2",active && volume != nil)
-        add("Аудит данных…","doc.text.magnifyingglass","--history","i",active && ready)
+        add(T("Run Claude in the Cage"),"shield.lefthalf.filled","cage","1",active && volume != nil)
+        add(T("Internet in the Cage"),"network","cage-internet","",!busy).state = UserDefaults.standard.bool(forKey: "cageInternet") ? .on : .off
+        add(T("Run Claude Code without the Cage"),"terminal","claude","2",active && volume != nil)
+        add(T("Run Codex without the Cage"),"terminal","codex","3",active && volume != nil)
+        add(T("Where Agent Data Is Stored…"),"doc.text.magnifyingglass","--history","i",active && ready)
         menu.addItem(.separator())
-        add("Обновить статус","arrow.clockwise","refresh","r",active)
-        if ready && !separate { add("Почему нельзя извлечь \(vault.label)?","questionmark.circle","external") }
+        add(T("Refresh Status"),"arrow.clockwise","refresh","r",active)
+        if ready && !separate { add(T("Why Can’t “{v}” Be Locked?"),"questionmark.circle","external") }
         lockOptions()
-        add("Сменить хранилище…","externaldrive","vault","",active && !ready && !pending)
+        add(T("Change Vault…"),"externaldrive","vault","",active && !ready && !pending)
         menu.addItem(.separator())
-        add("Об VaultCage…","info.circle","about")
-        add("Выйти из VaultCage","","quit","q",!busy)
+        add(T("About VaultCage…"),"info.circle","about")
+        add(T("Quit VaultCage"),"","quit","q",!busy)
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -390,8 +387,8 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let a = NSAlert()
         a.messageText = title
         a.informativeText = message
-        a.addButton(withTitle: confirm ?? "ОК")
-        if confirm != nil { a.addButton(withTitle: "Отмена") }
+        a.addButton(withTitle: confirm ?? T("OK"))
+        if confirm != nil { a.addButton(withTitle: T("Cancel")) }
         return a.runModal() == .alertFirstButtonReturn
     }
 
@@ -402,18 +399,18 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func confirmLock() {
         guard let found = holders(), !found.isEmpty else {
-            if alert("Заблокировать \(vault.label)?", "Сохраните изменения на \(vault.place). Если диск окажется занят, замок будет повторять попытку каждые 30 секунд. Отменить ожидание можно в меню.", confirm:"Заблокировать") {
+            if alert(T("Lock “{v}”?"), T("Save your changes first. If the vault is in use, the app will try again every 30 seconds. You can cancel this in the menu."), confirm:T("Lock")) {
                 performAction("--close")
             }
             return
         }
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = "\(vault.title) держат программы"
-        a.informativeText = Holder.summary(found) + "\n\nМожно попросить их завершиться. Они получат до 10 секунд, затем замок закроет диск. Текущие задачи Claude и Codex прервутся. Сохраните документы заранее.\n\nИли замок подождёт, пока диск освободится, и будет повторять попытку каждые 30 секунд."
-        a.addButton(withTitle: "Завершить и закрыть")
-        a.addButton(withTitle: "Подождать")
-        a.addButton(withTitle: "Отмена")
+        a.messageText = T("Programs are using “{v}”")
+        a.informativeText = Holder.summary(found) + "\n\n" + T("You can ask them to quit. They get up to 10 seconds, then the vault is locked. Current Claude and Codex tasks will stop. Save your documents first.\n\nOr wait: the app will try again every 30 seconds until the vault is free.")
+        a.addButton(withTitle: T("Quit Them and Lock"))
+        a.addButton(withTitle: T("Wait"))
+        a.addButton(withTitle: T("Cancel"))
         switch a.runModal() {
         case .alertFirstButtonReturn:
             performAction("--close", before: { stopHolders { self.holders() } })
@@ -429,7 +426,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         confirming = true
         defer { confirming = false }
         let left = holders().map(Holder.summary) ?? ""
-        if alert("\(vault.title) всё ещё открыт", "За 10 секунд не завершились: " + (left.isEmpty ? "список получить не удалось" : left) + ".\n\n«Закрыть срочно» остановит их сразу и отключит диск. Несохранённое пропадёт. При отмене замок будет повторять мягкую попытку каждые 30 секунд.", confirm:"Закрыть срочно") {
+        if alert(T("“{v}” is still open"), T("Still running after 10 seconds: {n}.", left.isEmpty ? T("the list is unavailable") : left) + "\n\n" + T("“Lock by Force” stops them at once and disconnects the vault. Unsaved work will be lost. If you cancel, the app keeps trying gently every 30 seconds."), confirm:T("Lock by Force")) {
             cancelRetry()
             // The completion handler that called us still has a refresh to run.
             DispatchQueue.main.async { self.performAction("--close-force") }
@@ -437,7 +434,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func confirmForce() {
-        if alert("Закрыть \(vault.label) срочно?", "Все программы, которые держат \(vault.label), будут остановлены сразу, а диск отключён принудительно. Несохранённое пропадёт, файлы в процессе записи могут остаться недописанными.", confirm:"Закрыть срочно") {
+        if alert(T("Lock “{v}” by force?"), T("All programs using the vault will be stopped at once and it will be disconnected by force. Unsaved work will be lost, and files being written may stay incomplete."), confirm:T("Lock by Force")) {
             cancelRetry()
             performAction("--close-force")
         }
@@ -449,9 +446,9 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defer { confirming = false }
         switch id {
         case "quit": NSApp.terminate(nil)
-        case "about": alert("VaultCage 0.1.0 · предварительная сборка","Меню для ~/\(vault.name). Обычный запуск не ограничивает права агента, запуск в клетке оставляет ему только хранилище. Выход из приложения не закрывает том. Настройки сохраняются. Автоблокировка работает, пока приложение запущено.")
-        case "error": alert("Проверка \(vault.label)", [failedCheck, protection.failure, warning].filter { !$0.isEmpty }.joined(separator: "\n"))
-        case "external": alert("Приложение на \(vault.place)","Для извлечения запустите копию приложения с другого тома. Программа внутри \(vault.label) также недоступна после отключения.")
+        case "about": alert(T("VaultCage {n} · early preview", Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? ""),T("Vault: {path}. In the cage, Claude sees only the vault. Without the cage, an agent has your usual permissions. Quitting the app does not lock the vault. Automatic locking works while the app is running."))
+        case "error": alert(T("Check of “{v}”"), [failedCheck, protection.failure, warning].filter { !$0.isEmpty }.joined(separator: "\n"))
+        case "external": alert(T("The app is inside “{v}”"),T("To lock the vault, start a copy of the app from another disk. A program inside the vault stops working once it is locked."))
         case "vault": chooseVault()
         case "refresh": refresh()
         case "cancel-retry":
@@ -469,12 +466,12 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case "--close-force": confirmForce()
         case "--prepare": performAction(id)
         case "claude","codex":
-            if alert("Запустить в ~/\(vault.name)?","Откроется Terminal с настройками вашей оболочки. Агент получит обычные права своего профиля. Чтобы он видел только хранилище, выберите «Запустить Claude в клетке».", confirm:"Запустить") { performAction("--prepare", agent:id) }
+            if alert(T("Run without the cage?"),T("Terminal will open in {path} with your usual shell settings. The agent will have all your usual permissions. To limit it to the vault, choose “Run Claude in the Cage”."), confirm:T("Run")) { performAction("--prepare", agent:id) }
         case "cage":
-            if alert("Запустить Claude в клетке?","Агент увидит только \(vault.place). Остальные ваши папки, ключи и пароли закроет macOS. При первом запуске войдите в Claude ещё раз: этот вход останется в хранилище.\n\nКлетка защищает от ошибок и лишнего доступа. Всё, что лежит в самом хранилище, агент может прочитать и изменить.", confirm:"Запустить") { performAction("--prepare", agent:id) }
+            if alert(T("Run Claude in the cage?"),T("Claude will see only the vault “{v}”. macOS will close your other folders, keys and passwords to it. The first time, log in to Claude again: this login stays in the vault.\n\nThe cage protects against mistakes and unwanted access. Claude can read and change what is in the vault itself."), confirm:T("Run")) { performAction("--prepare", agent:id) }
         case "cage-internet":
             let on = !UserDefaults.standard.bool(forKey: "cageInternet")
-            if !on || alert("Разрешить интернет в клетке?","Понадобится для git и установки пакетов. Агент сможет отправить данные из хранилища на любой сайт. Действует со следующего запуска клетки.", confirm:"Разрешить") { UserDefaults.standard.set(on, forKey: "cageInternet") }
+            if !on || alert(T("Allow internet in the cage?"),T("Git and package installs need it. The agent will be able to send data from the vault to any website. Applies from the next start of the cage."), confirm:T("Allow")) { UserDefaults.standard.set(on, forKey: "cageInternet") }
             render()
         case "--history","--open": performAction(id)
         default: break
@@ -504,14 +501,14 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     } else if automatic { self.lockFailed(r.text) }
                     else {
                         self.warning = r.text
-                        self.alert("Действие не выполнено",r.text)
+                        self.alert(T("The action failed"),r.text)
                     }
                 } else if action == "--usage" {
-                    self.alert("Занятость \(vault.label)", r.text)
+                    self.alert(T("Use of “{v}”"), r.text)
                 } else if let agent {
                     if !self.protection.pending { self.launch(agent) }
                 } else if action == "--history" {
-                    self.alert("Текущие данные · ~/\(vault.name)",r.text)
+                    self.alert(T("Agent data · {path}"),r.text)
                 } else if !automatic { self.warning = "" }
                 if self.protection.pending { self.checkProtection() }
                 self.nextRefresh = 0
@@ -523,13 +520,14 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func launch(_ agent: String) {
         guard let script = Bundle.main.url(forResource:agent, withExtension:"command"),
               let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier:"com.apple.Terminal")
-        else { alert("Terminal недоступен","Проверьте установку приложения."); return }
+        else { alert(T("Terminal is unavailable"),T("Check the installation of the app.")); return }
         NSWorkspace.shared.open([script], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration()) { _,error in
-            if error != nil { DispatchQueue.main.async { self.alert("Не удалось открыть Terminal","Проверьте доступ к Terminal и файлам приложения.") } }
+            if error != nil { DispatchQueue.main.async { self.alert(T("Could not open Terminal"),T("Check access to Terminal and to the app files.")) } }
         }
     }
 }
 
+setenv("VAULTCAGE_LANG", language, 1)   // the helper answers in the same language
 vault = Vault.load()
 if CommandLine.arguments.count > 1 {
     let arg = CommandLine.arguments[1]

@@ -1,17 +1,17 @@
 # VaultCage
 
-[Русский](README.ru.md) · [Security limits](SECURITY.md) · [Changelog](CHANGELOG.md)
+[Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Security limits](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-**Run Claude Code in a cage inside an encrypted vault, from the macOS menu bar.**
+**An encrypted vault for your projects, and a cage that keeps Claude Code inside it. For macOS, from the menu bar.**
 
-A coding agent runs with your permissions. It can read your SSH keys, browser data and every other project on the Mac. VaultCage gives it one encrypted folder and closes the rest.
+A coding agent runs with your permissions. It can read your SSH keys, browser data and every other project on the Mac. Its chat history and login stay on the disk as ordinary files. VaultCage puts the project, the history and the login into one encrypted disk image and lets Claude see nothing else.
 
-- **Cage.** Claude sees only the vault. macOS denies access to the rest of your home folder, the keychain, other apps and other local services.
-- **Vault.** Files, chat history and the Claude login live in an AES-256 disk image. It locks by timer, on screen lock, on sleep and when you close the lid.
+- **Vault.** An AES-256 disk image that opens as a folder. When it is locked, nobody can read it without the password. It locks by timer, on screen lock, on sleep and when you close the lid.
+- **Cage.** Claude sees only the open vault. macOS denies access to the rest of your home folder, the keychain, other apps and other local services.
 - **Internet switch.** With a local proxy, only that proxy is reachable by default. The switch opens other websites.
-- **No account, telemetry or third-party packages.** Go standard library, Swift and tools built into macOS.
+- **No account, telemetry or third-party packages.** Go standard library, Swift and tools built into macOS. No virtual machine to download.
 
-> Early preview. The interface is in Russian for now. Apple Silicon, macOS 14 or newer.
+> Early preview. Apple Silicon, macOS 14 or newer. The interface is in English, Russian and Chinese and follows the language of your Mac.
 
 ## Install
 
@@ -21,12 +21,12 @@ A coding agent runs with your permissions. It can read your SSH keys, browser da
 
 ## Use
 
-1. Click the lock in the menu bar and create a vault (**Создать новое…**). Write the password down: it cannot be recovered.
-2. Choose **Запустить Claude в клетке** (Run Claude in the cage).
+1. Click the lock in the menu bar and choose **Create New…**. Write the password down: it cannot be recovered.
+2. Choose **Run Claude in the Cage**.
 3. Log in to Claude once: open the link in a browser and paste the code into Terminal. The login stays in the vault.
-4. Choose **Заблокировать** (Lock) when you finish.
+4. Choose **Lock** when you finish.
 
-Closing the lid disconnects the vault by force, even if it is busy, so unsaved work may be lost. The timer and screen lock leave a busy vault open and try again.
+Closing the lid disconnects the vault by force, even if it is in use, so unsaved work may be lost. The timer and screen lock leave a vault in use open and try again.
 
 ## What the cage allows
 
@@ -45,7 +45,7 @@ The cage uses `sandbox-exec` with a deny-by-default profile: [mac/cage.sb](mac/c
 - Your usual Claude settings, hooks, MCP servers and memory do not enter the cage.
 - The agent can read and change almost everything in the vault. Do not keep unrelated secrets there.
 - The model still receives what the agent reads. Anthropic stores requests under its own policy.
-- Codex starts from the menu without the cage.
+- Claude Code and Codex can also start without the cage. The menu says so.
 
 Read [SECURITY.md](SECURITY.md) before you rely on it.
 
@@ -55,12 +55,15 @@ Read [SECURITY.md](SECURITY.md) before you rely on it.
 sh build.sh
 ```
 
-Needs Go 1.24+ and the Xcode command line tools. The result is in `dist/`.
+Needs Go 1.24+ and the Xcode command line tools. The result is in `dist/`. All interface texts are in [strings.json](strings.json): corrections and new languages are welcome.
 
 ## Similar projects
 
-[sandbox-runtime](https://github.com/anthropics/sandbox-runtime), [agent-safehouse](https://github.com/eugene1g/agent-safehouse) and [sandvault](https://github.com/webcoyote/sandvault) isolate agents from the command line. VaultCage adds an encrypted vault, automatic locking and a menu.
+- [sandbox-runtime](https://github.com/anthropics/sandbox-runtime), [agent-safehouse](https://github.com/eugene1g/agent-safehouse) and [sandvault](https://github.com/webcoyote/sandvault) isolate agents from the command line.
+- [Claude-Cage](https://github.com/Lee-xeo/Claude-Cage) runs Claude in a Linux virtual machine on macOS, Windows and Linux. A virtual machine is a stronger boundary, but its documentation says that it does not encrypt project files or the whole virtual disk.
+
+VaultCage is a small native app that adds an encrypted vault and automatic locking.
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE). Not affiliated with Anthropic.

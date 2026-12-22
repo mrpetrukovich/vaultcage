@@ -60,13 +60,13 @@ func TestResolvedLinks(t *testing.T) {
 	if e := os.Symlink(root, link); e != nil {
 		t.Fatal(e)
 	}
-	if location(root, link) != "внутри папки" {
+	if location(root, link) != inside {
 		t.Fatal("inbound link")
 	}
 	if e := os.Symlink(d, filepath.Join(root, "out")); e != nil {
 		t.Fatal(e)
 	}
-	if location(root, filepath.Join(root, "out")) != "вне папки" {
+	if location(root, filepath.Join(root, "out")) != outside {
 		t.Fatal("outbound link")
 	}
 }
@@ -337,14 +337,14 @@ func TestEjectDiagnosis(t *testing.T) {
 		msg, contains string
 		retry         bool
 	}{
-		{"Resource busy", "используется", true},
-		{"Volume was dissented by PID 34", "используется", true},
-		{"status 0xf8da0002", "используется", true},
-		{"operation not permitted", "запретила", false},
-		{"Unable to use the DiskManagement framework", "недоступна", false},
-		{"could not find disk", "недоступно", false},
+		{"Resource busy", "is in use", true},
+		{"Volume was dissented by PID 34", "is in use", true},
+		{"status 0xf8da0002", "is in use", true},
+		{"operation not permitted", "refused", false},
+		{"Unable to use the DiskManagement framework", "unavailable", false},
+		{"could not find disk", "not found", false},
 		{"error (-69888)", "-69888", false},
-		{"unclassified", "diskutil 1", false},
+		{"unclassified", "code: 1", false},
 	} {
 		body := []byte(test.msg + " /Users/private/document.txt")
 		e := ejectFailure(body, 1, "101-disk93s1", false)

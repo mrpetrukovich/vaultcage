@@ -25,11 +25,11 @@ type auditResult struct {
 func (a *auditResult) add(agent, label, status string) {
 	a.Entries = append(a.Entries, auditEntry{agent, label, status})
 	switch status {
-	case "внутри папки":
+	case inside:
 		a.Inside++
-	case "вне папки":
+	case outside:
 		a.Outside++
-	case "путь не найден":
+	case missing:
 		a.Missing++
 	default:
 		a.Unknown++
@@ -50,20 +50,20 @@ func sqliteCategory(name string) string {
 	case "thread_history", "state", "logs", "memories", "turn_metadata", "goals", "queue":
 		return raw
 	default:
-		return "другие"
+		return "other"
 	}
 }
 
 func (a *auditResult) addDatabases(root, dir, group string) {
 	if !filepath.IsAbs(dir) {
-		a.add(group, "SQLite", "неизвестно")
+		a.add(group, "SQLite", unknown)
 		return
 	}
 	entries, e := os.ReadDir(dir)
 	if e != nil {
-		status := "нет доступа"
+		status := noAccess
 		if os.IsNotExist(e) {
-			status = "путь не найден"
+			status = missing
 		}
 		a.add(group, "SQLite", status)
 		return
@@ -77,12 +77,12 @@ func (a *auditResult) addDatabases(root, dir, group string) {
 		status := location(root, filepath.Join(dir, d.Name()))
 		k := category + ":" + status
 		if !seen[k] {
-			a.add(group, "SQLite "+category, status)
+			a.add(group, "SQLite "+tr(category), status)
 			seen[k] = true
 		}
 	}
 	if len(seen) == 0 {
-		a.add(group, "SQLite", "путь не найден")
+		a.add(group, "SQLite", missing)
 	}
 }
 
@@ -115,10 +115,10 @@ func audit(root string) (auditResult, error) {
 
 func (a auditResult) text() string {
 	var out strings.Builder
-	fmt.Fprintf(&out, "Внутри папки — %d   ·   Снаружи — %d\nНе найдены — %d   ·   Не определены — %d\n", a.Inside, a.Outside, a.Missing, a.Unknown)
+	fmt.Fprintf(&out, tr("Inside: %d   ·   Outside: %d\nNot found: %d   ·   Unknown: %d\n"), a.Inside, a.Outside, a.Missing, a.Unknown)
 	for _, agent := range []string{"Claude Code", "Codex"} {
 		fmt.Fprintf(&out, "\n%s\n", agent)
-		for _, s := range []string{"вне папки", "внутри папки", "нет доступа", "неизвестно"} {
+		for _, s := range []string{outside, inside, noAccess, unknown} {
 			var names []string
 			for _, v := range a.Entries {
 				if v.Agent == agent && v.Status == s {
@@ -126,22 +126,22 @@ func (a auditResult) text() string {
 				}
 			}
 			if len(names) > 0 {
-				fmt.Fprintf(&out, "%s — %s\n", s, strings.Join(names, ", "))
+				fmt.Fprintf(&out, "%s: %s\n", tr(s), strings.Join(names, ", "))
 			}
 		}
 		if !hasKnown(a, agent) {
-			out.WriteString("Данные по проверенным путям не найдены.\n")
+			out.WriteString(tr("No data found in the checked locations.\n"))
 		}
 	}
 	if a.Outside > 0 {
-		out.WriteString("\nПри запуске в клетке новые данные Claude остаются в хранилище. Прежние останутся на месте.\n")
+		out.WriteString(tr("\nIn the cage, new Claude data stays in the vault. Existing data stays where it is.\n"))
 	}
-	out.WriteString("\nУчитываются категории путей, а не число переписок. Проверено расположение, права агентов и шифрование файлов не оценивались. Настройки терминала могут отличаться.")
+	out.WriteString(tr("\nThis counts kinds of data, not conversations. Only the location is checked, not agent permissions or file encryption. Terminal settings may differ."))
 	return out.String()
 }
 func hasKnown(a auditResult, agent string) bool {
 	for _, v := range a.Entries {
-		if v.Agent == agent && v.Status != "путь не найден" {
+		if v.Agent == agent && v.Status != missing {
 			return true
 		}
 	}

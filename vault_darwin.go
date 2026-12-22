@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -24,7 +23,7 @@ func vaultFile(home string) string {
 func vaultName(image string) (string, error) {
 	name, ok := strings.CutSuffix(filepath.Base(image), vaultExt)
 	if !ok || name == "" || len(name) > 64 || name != strings.TrimSpace(name) || strings.HasPrefix(name, ".") || strings.ContainsAny(name, "/:\\\"'$`\x00\n\r") {
-		return "", errors.New("Имя хранилища не подходит. Нужны обычные буквы и цифры, без точки в начале, кавычек и двоеточий.")
+		return "", message("This name does not work. Use letters and digits, without a leading dot, quotes or colons.")
 	}
 	return name, nil
 }
@@ -38,7 +37,7 @@ func loadVault(home string) (mac, error) {
 	name, bad := vaultName(image)
 	if err != nil || bad != nil || !filepath.IsAbs(image) || filepath.Clean(image) != image {
 		// Never fall back to another image silently.
-		return mac{}, errors.New("Настройка хранилища повреждена. Выберите хранилище заново.")
+		return mac{}, message("The vault setting is damaged. Choose the vault again.")
 	}
 	return mac{filepath.Join(home, name), image}, nil
 }
@@ -54,7 +53,7 @@ func freeFolder(root string) error {
 			return nil
 		}
 	}
-	return errors.New("Папка с таким именем уже есть в домашней папке и не пуста. Возьмите другое имя.")
+	return message("A folder with this name already exists in your home folder and is not empty. Choose another name.")
 }
 
 // chooseVault remembers another image. The current one must be closed first,
@@ -67,7 +66,7 @@ func chooseVault(home, image string) error {
 		}
 		for _, img := range snap.Images {
 			if img.Path == current.image {
-				return errors.New("Сначала заблокируйте текущее хранилище.")
+				return message("Lock the current vault first.")
 			}
 		}
 	}
@@ -77,15 +76,15 @@ func chooseVault(home, image string) error {
 	}
 	st, err := os.Lstat(image)
 	if err != nil || !st.IsDir() {
-		return errors.New("Выберите зашифрованный образ с окончанием .sparsebundle.")
+		return message("Choose an encrypted image that ends with .sparsebundle.")
 	}
 	// hdiutil reports resolved paths, so compare against the same spelling later.
 	if image, err = filepath.EvalSymlinks(image); err != nil || !filepath.IsAbs(image) {
-		return errors.New("Путь к образу недоступен.")
+		return message("The path to the image is unavailable.")
 	}
 	out, err := exec.Command("/usr/bin/hdiutil", "isencrypted", image).Output()
 	if err != nil || !bytes.Contains(out, []byte("encrypted: YES")) {
-		return errors.New("Этот образ не зашифрован. VaultCage работает только с зашифрованными.")
+		return message("This image is not encrypted. VaultCage works only with encrypted ones.")
 	}
 	if err = freeFolder(filepath.Join(home, name)); err != nil {
 		return err
@@ -97,7 +96,7 @@ func chooseVault(home, image string) error {
 		}
 	}
 	if err != nil {
-		return errors.New("Не удалось сохранить настройку хранилища.")
+		return message("Could not save the vault setting.")
 	}
 	return nil
 }
@@ -107,37 +106,29 @@ func chooseVault(home, image string) error {
 func createVault(home, name string, input io.Reader) error {
 	image := filepath.Join(home, name+vaultExt)
 	if clean, err := vaultName(image); err != nil || clean != name {
-		return errors.New("Имя хранилища не подходит. Нужны обычные буквы и цифры, без точки в начале, кавычек и двоеточий.")
+		return message("This name does not work. Use letters and digits, without a leading dot, quotes or colons.")
 	}
 	if _, err := os.Lstat(image); !os.IsNotExist(err) {
-		return errors.New("Хранилище с таким именем уже есть. Выберите его или возьмите другое имя.")
+		return message("A vault with this name already exists. Choose it or use another name.")
 	}
 	if err := freeFolder(filepath.Join(home, name)); err != nil {
 		return err
 	}
 	password, err := io.ReadAll(io.LimitReader(input, 1025))
 	if err != nil || len(password) < 8 || len(password) > 1024 || bytes.ContainsAny(password, "\x00\n\r") {
-		return errors.New("Нужен пароль не короче 8 символов.")
+		return message("The password must be at least 8 characters long.")
 	}
 	cmd := exec.Command("/usr/bin/hdiutil", "create", "-quiet", "-size", vaultSize, "-fs", "APFS", "-volname", name,
 		"-type", "SPARSEBUNDLE", "-encryption", "AES-256", "-stdinpass", image)
 	cmd.Stdin = bytes.NewReader(password)
 	if cmd.Run() != nil {
-		return errors.New("macOS не создала хранилище. Проверьте свободное место.")
+		return message("macOS did not create the vault. Check the free disk space.")
 	}
 	return chooseVault(home, image)
 }
 
-// named puts the storage name into messages written for the default one.
+// named fills in the vault name and paths.
 func (m mac) named(text string) string {
 	name := filepath.Base(m.root)
-	if name == "Vault" || name == "." {
-		return text
-	}
-	if rest, ok := strings.CutPrefix(text, "Vault"); ok {
-		text = ". Vault" + rest
-	}
-	disk := "«" + name + "»"
-	text = strings.NewReplacer("VaultCage", "VaultCage", "~/Vault"+vaultExt, m.image, "~/Vault", "~/"+name, ". Vault", ". Диск "+disk, "на Vault", "на диске "+disk, "Vault", "диск "+disk).Replace(text)
-	return strings.TrimPrefix(text, ". ")
+	return strings.NewReplacer("{v}", name, "{path}", "~/"+name, "{image}", m.image).Replace(text)
 }

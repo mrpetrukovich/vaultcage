@@ -1,0 +1,599 @@
+{
+"cancelled": {
+  "ru": "отменено",
+  "zh": "已取消"},
+"The vault is not open. Launch cancelled.": {
+  "ru": "Хранилище не открыто. Запуск отменён.",
+  "zh": "保险库未打开，已取消启动。"},
+"unknown": {
+  "ru": "неизвестно",
+  "zh": "未知"},
+"path not found": {
+  "ru": "путь не найден",
+  "zh": "未找到路径"},
+"no access": {
+  "ru": "нет доступа",
+  "zh": "无法访问"},
+"outside the vault": {
+  "ru": "вне хранилища",
+  "zh": "在保险库外"},
+"inside the vault": {
+  "ru": "внутри хранилища",
+  "zh": "在保险库内"},
+"other": {
+  "ru": "другие",
+  "zh": "其他"},
+"Inside: %d   ·   Outside: %d\nNot found: %d   ·   Unknown: %d\n": {
+  "ru": "Внутри: %d   ·   Снаружи: %d\nНе найдены: %d   ·   Не определены: %d\n",
+  "zh": "库内：%d   ·   库外：%d\n未找到：%d   ·   未知：%d\n"},
+"No data found in the checked locations.\n": {
+  "ru": "Данные по проверенным путям не найдены.\n",
+  "zh": "检查的位置中没有数据。\n"},
+"\nIn the cage, new Claude data stays in the vault. Existing data stays where it is.\n": {
+  "ru": "\nПри запуске в клетке новые данные Claude остаются в хранилище. Прежние останутся на месте.\n",
+  "zh": "\n在笼子中运行时，Claude 的新数据留在保险库内，原有数据保持原位。\n"},
+"\nThis counts kinds of data, not conversations. Only the location is checked, not agent permissions or file encryption. Terminal settings may differ.": {
+  "ru": "\nУчитываются виды данных, а не число переписок. Проверено только расположение, права агентов и шифрование файлов не оценивались. Настройки терминала могут отличаться.",
+  "zh": "\n这里统计的是数据类别，不是对话数量。只检查位置，不检查智能体权限或文件加密。终端中的设置可能不同。"},
+"An action is required.": {
+  "ru": "Требуется действие.",
+  "zh": "需要指定操作。"},
+"Unknown action.": {
+  "ru": "Неизвестное действие.",
+  "zh": "未知操作。"},
+"The image is still attached without a folder. Check Disk Utility.": {
+  "ru": "Образ всё ещё подключён без папки. Проверьте Дисковую утилиту.",
+  "zh": "映像仍处于连接状态，但没有对应的文件夹。请检查“磁盘工具”。"},
+"Mac idle time is unavailable. Check the vault “{v}”.": {
+  "ru": "Время простоя Mac недоступно. Проверьте хранилище «{v}».",
+  "zh": "无法获取 Mac 空闲时间。请检查保险库“{v}”。"},
+"No open files or working folders in the vault “{v}”.": {
+  "ru": "Открытых файлов и рабочих папок в хранилище «{v}» не обнаружено.",
+  "zh": "保险库“{v}”中没有打开的文件或工作文件夹。"},
+"The vault “{v}” is in use. Programs with open files or working folders in it: %d.": {
+  "ru": "Хранилище «{v}» занято. Программ с открытыми файлами или рабочими папками в нём: %d.",
+  "zh": "保险库“{v}”正在使用中。占用其中文件或文件夹的程序数：%d。"},
+"Claude is among them.": {
+  "ru": "Среди них Claude.",
+  "zh": "其中包括 Claude。"},
+"Codex is among them.": {
+  "ru": "Среди них Codex.",
+  "zh": "其中包括 Codex。"},
+"Could not check whether the vault “{v}” is in use. Locking cancelled.": {
+  "ru": "Не удалось проверить, занято ли хранилище «{v}». Блокировка отменена.",
+  "zh": "无法检查保险库“{v}”是否被占用。已取消锁定。"},
+"The vault “{v}” was reconnected. The delayed lock is cancelled.": {
+  "ru": "Подключение хранилища «{v}» изменилось. Отложенная блокировка отменена.",
+  "zh": "保险库“{v}”已重新连接。已取消延迟锁定。"},
+"Could not identify the disk of the vault “{v}”. Locking cancelled.": {
+  "ru": "Не удалось однозначно определить диск хранилища «{v}». Блокировка отменена.",
+  "zh": "无法确定保险库“{v}”对应的磁盘。已取消锁定。"},
+"diskutil exit code: %d.": {
+  "ru": "Код выхода diskutil: %d.",
+  "zh": "diskutil 退出代码：%d。"},
+"macOS code: %s.": {
+  "ru": "Код macOS: %s.",
+  "zh": "macOS 代码：%s。"},
+"The macOS disk service is unavailable.": {
+  "ru": "Служба управления дисками macOS недоступна.",
+  "zh": "macOS 磁盘服务不可用。"},
+"macOS refused to lock the vault “{v}”. Check the app permissions.": {
+  "ru": "macOS запретила отключить хранилище «{v}». Проверьте права приложения.",
+  "zh": "macOS 拒绝锁定保险库“{v}”。请检查应用权限。"},
+"macOS reports that the vault “{v}” is in use.": {
+  "ru": "macOS сообщает, что хранилище «{v}» используется.",
+  "zh": "macOS 提示保险库“{v}”正在使用中。"},
+"The disk of the vault “{v}” was not found. Refresh the status.": {
+  "ru": "Диск хранилища «{v}» не найден. Обновите статус.",
+  "zh": "未找到保险库“{v}”的磁盘。请刷新状态。"},
+"macOS did not confirm that the vault “{v}” is locked. Refresh the status.": {
+  "ru": "macOS не подтвердила отключение хранилища «{v}». Обновите статус.",
+  "zh": "macOS 未确认保险库“{v}”已锁定。请刷新状态。"},
+"The image is still attached.": {
+  "ru": "Образ всё ещё подключён.",
+  "zh": "映像仍处于连接状态。"},
+"The folder is used by another volume.": {
+  "ru": "Папка занята другим томом.",
+  "zh": "该文件夹已被其他宗卷占用。"},
+"Run the app from another disk, outside the vault “{v}”.": {
+  "ru": "Запустите приложение с другого диска, за пределами хранилища «{v}».",
+  "zh": "请从保险库“{v}”以外的磁盘运行本应用。"},
+"The disk of the vault “{v}” has changed. Locking cancelled.": {
+  "ru": "Диск хранилища «{v}» изменился. Блокировка отменена.",
+  "zh": "保险库“{v}”的磁盘已更改。已取消锁定。"},
+"macOS could not disconnect the vault “{v}” even by force. It is still open.": {
+  "ru": "macOS не отключила хранилище «{v}» даже принудительно. Оно остаётся открытым.",
+  "zh": "即使强制操作，macOS 也未能断开保险库“{v}”。它仍处于打开状态。"},
+"Locking is not confirmed.": {
+  "ru": "Блокировка не подтверждена.",
+  "zh": "锁定未得到确认。"},
+"The vault “{v}” is locked. The list of programs was unavailable, so some of them may still be running.": {
+  "ru": "Хранилище «{v}» заблокировано. Список программ получить не удалось, часть из них могла остаться открытой.",
+  "zh": "保险库“{v}”已锁定。无法获取程序列表，部分程序可能仍在运行。"},
+"Could not start diskutil. Check the vault “{v}”.": {
+  "ru": "Не удалось запустить diskutil. Проверьте хранилище «{v}».",
+  "zh": "无法启动 diskutil。请检查保险库“{v}”。"},
+"The vault “{v}” changed while it was being locked. Refresh the status.": {
+  "ru": "Состояние хранилища «{v}» изменилось во время блокировки. Обновите статус.",
+  "zh": "锁定过程中保险库“{v}”的状态发生变化。请刷新状态。"},
+"The disk identifier has changed.": {
+  "ru": "Изменился идентификатор диска.",
+  "zh": "磁盘标识符已更改。"},
+"Could not find the home folder.": {
+  "ru": "Не удалось определить домашнюю папку.",
+  "zh": "无法确定个人文件夹。"},
+"macOS did not return the list of disk images.": {
+  "ru": "macOS не вернула список образов.",
+  "zh": "macOS 未返回磁盘映像列表。"},
+"Could not read the list of disk images.": {
+  "ru": "Не удалось прочитать список образов.",
+  "zh": "无法读取磁盘映像列表。"},
+"{image} was not found or is a link.": {
+  "ru": "Образ {image} не найден или является ссылкой.",
+  "zh": "未找到 {image}，或者它是一个链接。"},
+"The path of one of the images is unknown.": {
+  "ru": "Путь к одному из образов неизвестен.",
+  "zh": "其中一个映像的路径未知。"},
+"The folder is used by another image.": {
+  "ru": "Папка занята другим образом.",
+  "zh": "该文件夹已被其他映像占用。"},
+"The vault “{v}” is attached more than once. Check Disk Utility.": {
+  "ru": "Хранилище «{v}» подключено несколько раз. Проверьте Дисковую утилиту.",
+  "zh": "保险库“{v}”被重复连接。请检查“磁盘工具”。"},
+"Encryption of the image is not confirmed.": {
+  "ru": "Шифрование образа не подтверждено.",
+  "zh": "无法确认映像已加密。"},
+"The vault “{v}” is open in another folder. Save your work, eject it in Finder and open it from the lock menu. Do not enter the password again now.": {
+  "ru": "Хранилище «{v}» открыто в другой папке. Сохраните работу, извлеките его в Finder и откройте через меню замка. Повторно вводить пароль сейчас не нужно.",
+  "zh": "保险库“{v}”已在其他文件夹中打开。请保存工作，在“访达”中推出它，再从锁形菜单打开。现在无需再次输入密码。"},
+"Several volumes point to {path}.": {
+  "ru": "Несколько томов указывают на {path}.",
+  "zh": "多个宗卷指向 {path}。"},
+"Could not identify the APFS volume. Check Disk Utility.": {
+  "ru": "Не удалось однозначно определить том APFS. Проверьте Дисковую утилиту.",
+  "zh": "无法确定 APFS 宗卷。请检查“磁盘工具”。"},
+"The image is attached, but the volume of the vault “{v}” was not found. Check Disk Utility.": {
+  "ru": "Образ подключён, но том хранилища «{v}» не найден. Проверьте Дисковую утилиту.",
+  "zh": "映像已连接，但未找到保险库“{v}”的宗卷。请检查“磁盘工具”。"},
+"A file or link was found instead of the folder {path}.": {
+  "ru": "Вместо папки {path} найден файл или ссылка.",
+  "zh": "{path} 不是文件夹，而是文件或链接。"},
+"Could not check the parent folder.": {
+  "ru": "Не удалось проверить родительскую папку.",
+  "zh": "无法检查上级文件夹。"},
+"The mount point check failed.": {
+  "ru": "Проверка точки подключения не пройдена.",
+  "zh": "装载点检查未通过。"},
+"The folder {path} is unavailable or contains files outside the image. Nothing was changed.": {
+  "ru": "Папка {path} недоступна или содержит файлы вне образа. Ничего не изменено.",
+  "zh": "文件夹 {path} 不可用，或包含映像以外的文件。未做任何更改。"},
+"The folder {path} is unavailable.": {
+  "ru": "Папка {path} недоступна.",
+  "zh": "文件夹 {path} 不可用。"},
+"Another launch is in progress. Try again.": {
+  "ru": "Уже идёт другой запуск. Повторите попытку.",
+  "zh": "另一次启动正在进行。请重试。"},
+"Could not prepare the folder {path}.": {
+  "ru": "Не удалось подготовить папку {path}.",
+  "zh": "无法准备文件夹 {path}。"},
+"The connection of the vault “{v}” has changed. Refresh the status.": {
+  "ru": "Подключение хранилища «{v}» изменилось. Обновите статус.",
+  "zh": "保险库“{v}”的连接已更改。请刷新状态。"},
+"The volume is attached, but it could not be opened in {path}. Check Disk Utility.": {
+  "ru": "Том уже подключён, но открыть его в {path} не удалось. Проверьте Дисковую утилиту.",
+  "zh": "宗卷已连接，但无法在 {path} 中打开。请检查“磁盘工具”。"},
+"The vault was not opened: cancelled or failed.": {
+  "ru": "Хранилище не открыто: действие отменено или не удалось.",
+  "zh": "保险库未打开：操作已取消或失败。"},
+"The vault “{v}” is open, but Finder did not show it. Press ⌘⇧G in Finder and enter {path}.": {
+  "ru": "Хранилище «{v}» открыто, но Finder его не показал. Нажмите ⌘⇧G в Finder и введите {path}.",
+  "zh": "保险库“{v}”已打开，但“访达”未能显示它。请在“访达”中按 ⌘⇧G 并输入 {path}。"},
+"This name does not work. Use letters and digits, without a leading dot, quotes or colons.": {
+  "ru": "Имя хранилища не подходит. Нужны обычные буквы и цифры, без точки в начале, кавычек и двоеточий.",
+  "zh": "该名称不可用。请使用文字和数字，不要以点开头，也不要包含引号或冒号。"},
+"The vault setting is damaged. Choose the vault again.": {
+  "ru": "Настройка хранилища повреждена. Выберите хранилище заново.",
+  "zh": "保险库设置已损坏。请重新选择保险库。"},
+"A folder with this name already exists in your home folder and is not empty. Choose another name.": {
+  "ru": "Папка с таким именем уже есть в домашней папке и не пуста. Возьмите другое имя.",
+  "zh": "个人文件夹中已有同名文件夹，且不为空。请换一个名称。"},
+"Lock the current vault first.": {
+  "ru": "Сначала заблокируйте текущее хранилище.",
+  "zh": "请先锁定当前保险库。"},
+"Choose an encrypted image that ends with .sparsebundle.": {
+  "ru": "Выберите зашифрованный образ с окончанием .sparsebundle.",
+  "zh": "请选择以 .sparsebundle 结尾的加密映像。"},
+"The path to the image is unavailable.": {
+  "ru": "Путь к образу недоступен.",
+  "zh": "映像路径不可用。"},
+"This image is not encrypted. VaultCage works only with encrypted ones.": {
+  "ru": "Этот образ не зашифрован. VaultCage работает только с зашифрованными.",
+  "zh": "该映像未加密。VaultCage 只支持加密映像。"},
+"Could not save the vault setting.": {
+  "ru": "Не удалось сохранить настройку хранилища.",
+  "zh": "无法保存保险库设置。"},
+"A vault with this name already exists. Choose it or use another name.": {
+  "ru": "Хранилище с таким именем уже есть. Выберите его или возьмите другое имя.",
+  "zh": "已有同名保险库。请选择它，或换一个名称。"},
+"The password must be at least 8 characters long.": {
+  "ru": "Нужен пароль не короче 8 символов.",
+  "zh": "密码至少需要 8 个字符。"},
+"macOS did not create the vault. Check the free disk space.": {
+  "ru": "macOS не создала хранилище. Проверьте свободное место.",
+  "zh": "macOS 未能创建保险库。请检查可用空间。"},
+"{n} min": {
+  "ru": "{n} мин",
+  "zh": "{n} 分钟"},
+"screen": {
+  "ru": "экран",
+  "zh": "锁屏"},
+"sleep": {
+  "ru": "сон",
+  "zh": "睡眠"},
+"off": {
+  "ru": "выкл.",
+  "zh": "关闭"},
+"Next attempt in {n} s": {
+  "ru": "Повтор через {n} с",
+  "zh": "{n} 秒后重试"},
+"Timer is off": {
+  "ru": "Таймер выключен",
+  "zh": "定时器已关闭"},
+"Idle time is unavailable": {
+  "ru": "Время простоя недоступно",
+  "zh": "无法获取空闲时间"},
+"Checking whether the vault can be locked": {
+  "ru": "Проверка, можно ли заблокировать",
+  "zh": "正在检查能否锁定"},
+"Locking postponed": {
+  "ru": "Блокировка отложена",
+  "zh": "锁定已推迟"},
+"Locks in {n}": {
+  "ru": "До блокировки {n}",
+  "zh": "距离锁定 {n}"},
+"Could not start the check of the vault “{v}”.": {
+  "ru": "Не удалось запустить проверку хранилища «{v}».",
+  "zh": "无法检查保险库“{v}”。"},
+"Move VaultCage to Applications": {
+  "ru": "Скопируйте VaultCage в «Программы»",
+  "zh": "请将 VaultCage 拷贝到“应用程序”"},
+"The app is inside the vault “{v}”. When the vault is locked, the lock icon may disappear. In Finder, copy the selected app to Applications on the main disk and start that copy. The vault “{v}” stays open.": {
+  "ru": "Сейчас приложение находится в хранилище «{v}». Когда оно закроется, замок может исчезнуть. В Finder скопируйте выделенное приложение в «Программы» на основном диске и запустите копию оттуда. Хранилище «{v}» останется открытым.",
+  "zh": "本应用位于保险库“{v}”内。锁定保险库后，锁形图标可能会消失。请在“访达”中将选中的应用拷贝到主磁盘的“应用程序”文件夹，并运行该副本。保险库“{v}”将保持打开。"},
+"Show in Finder": {
+  "ru": "Показать в Finder",
+  "zh": "在“访达”中显示"},
+"Close": {
+  "ru": "Закрыть",
+  "zh": "关闭"},
+"Cancel": {
+  "ru": "Отмена",
+  "zh": "取消"},
+"OK": {
+  "ru": "ОК",
+  "zh": "好"},
+"Turn on automatic locking for “{v}”?": {
+  "ru": "Включить автоблокировку хранилища «{v}»?",
+  "zh": "要为“{v}”开启自动锁定吗？"},
+"The vault can lock after 15 minutes without input on this Mac, on screen lock, on sleep and when you close the lid. Closing the lid disconnects it by force, so unsaved work may be lost. In other cases a vault in use may stay open. You can change this later in the lock menu.": {
+  "ru": "Хранилище можно закрывать через 15 минут без ввода на Mac, при блокировке экрана, переходе в сон и закрытии крышки. При закрытии крышки оно отключается силой, несохранённое может пропасть. В остальных случаях занятое хранилище может остаться открытым. Изменить это можно в меню замка.",
+  "zh": "保险库可以在 Mac 无输入 15 分钟后、锁屏时、睡眠时以及合上盖子时自动锁定。合上盖子会强制断开，未保存的内容可能丢失。其他情况下，正在使用的保险库可能保持打开。以后可在锁形菜单中更改。"},
+"Turn on": {
+  "ru": "Включить",
+  "zh": "开启"},
+"Locking is not confirmed": {
+  "ru": "Блокировка не подтверждена",
+  "zh": "锁定未得到确认"},
+"Check whether the vault “{v}” is still open.": {
+  "ru": "Проверьте, осталось ли хранилище «{v}» открытым.",
+  "zh": "请检查保险库“{v}”是否仍处于打开状态。"},
+"Locking is not confirmed. The vault may still be open. Check the lock menu.": {
+  "ru": "Блокировка не подтверждена. Хранилище может оставаться открытым. Проверьте меню замка.",
+  "zh": "锁定未得到确认，保险库可能仍处于打开状态。请查看锁形菜单。"},
+"The vault is in use and stays open. Next attempt in 30 seconds. You can cancel it in the lock menu.": {
+  "ru": "Хранилище занято и остаётся открытым. Повтор через 30 секунд. Отменить ожидание можно в меню замка.",
+  "zh": "保险库正在使用中，仍保持打开。30 秒后重试，可在锁形菜单中取消。"},
+"Automatic locking: {n}": {
+  "ru": "Автоблокировка: {n}",
+  "zh": "自动锁定：{n}"},
+"No timer": {
+  "ru": "Без таймера",
+  "zh": "不使用定时器"},
+"After {n} min without input": {
+  "ru": "После {n} мин без ввода",
+  "zh": "无输入 {n} 分钟后"},
+"On screen lock": {
+  "ru": "При блокировке экрана",
+  "zh": "锁屏时"},
+"On lid close (by force) and sleep": {
+  "ru": "При закрытии крышки (силой) и переходе в сон",
+  "zh": "合上盖子（强制）和睡眠时"},
+"A vault for your agents": {
+  "ru": "Хранилище для агентов",
+  "zh": "智能体的保险库"},
+"Current vault: {path}.": {
+  "ru": "Сейчас: {path}.",
+  "zh": "当前保险库：{path}。"},
+"No vault yet.": {
+  "ru": "Хранилище ещё не выбрано.",
+  "zh": "尚未选择保险库。"},
+"A vault is an encrypted disk image. While it is open, its files are in a folder with the same name. When it is locked, they cannot be read without the password.": {
+  "ru": "Хранилище — это зашифрованный образ диска. Пока он открыт, файлы лежат в папке с тем же именем. Когда закрыт, без пароля их не прочитать.",
+  "zh": "保险库是一个加密的磁盘映像。打开时，文件位于同名文件夹中；锁定后，没有密码就无法读取。"},
+"Create New…": {
+  "ru": "Создать новое…",
+  "zh": "新建…"},
+"Choose Existing…": {
+  "ru": "Выбрать готовое…",
+  "zh": "选择已有…"},
+"Choose an encrypted .sparsebundle image": {
+  "ru": "Выберите зашифрованный образ .sparsebundle",
+  "zh": "选择加密的 .sparsebundle 映像"},
+"Name": {
+  "ru": "Имя",
+  "zh": "名称"},
+"Password, at least 8 characters": {
+  "ru": "Пароль, не короче 8 символов",
+  "zh": "密码，至少 8 个字符"},
+"Password again": {
+  "ru": "Пароль ещё раз",
+  "zh": "再次输入密码"},
+"New vault": {
+  "ru": "Новое хранилище",
+  "zh": "新建保险库"},
+"It will appear in your home folder. It takes only as much space as your files, up to 200 GB.\n\nWrite the password down in a safe place. It cannot be recovered, and without it the files cannot be opened.": {
+  "ru": "Появится в домашней папке. Место занимают только ваши файлы, предел 200 ГБ.\n\nЗапишите пароль в надёжное место. Восстановить его нельзя, без него файлы не открыть.",
+  "zh": "保险库将出现在个人文件夹中，只占用文件实际所需的空间，上限为 200 GB。\n\n请将密码记录在安全的地方。密码无法找回，没有密码就无法打开文件。"},
+"Create": {
+  "ru": "Создать",
+  "zh": "创建"},
+"The passwords do not match": {
+  "ru": "Пароли не совпали",
+  "zh": "两次输入的密码不一致"},
+"Enter the password again.": {
+  "ru": "Введите пароль ещё раз.",
+  "zh": "请重新输入密码。"},
+"The vault was not changed": {
+  "ru": "Хранилище не изменено",
+  "zh": "保险库未更改"},
+"The vault {path} is ready": {
+  "ru": "Хранилище {path} готово",
+  "zh": "保险库 {path} 已就绪"},
+"Open it now? macOS will ask for the password.": {
+  "ru": "Открыть его сейчас? macOS спросит пароль.",
+  "zh": "现在打开吗？macOS 会要求输入密码。"},
+"Open": {
+  "ru": "Открыть",
+  "zh": "打开"},
+"Working…": {
+  "ru": "Выполняется действие…",
+  "zh": "正在执行…"},
+"Checking…": {
+  "ru": "Проверка…",
+  "zh": "正在检查…"},
+"A check is needed": {
+  "ru": "Требуется проверка",
+  "zh": "需要检查"},
+"“{v}” is in use, waiting to lock": {
+  "ru": "«{v}» занято, ждём освобождения",
+  "zh": "“{v}”正在使用中，等待锁定"},
+"“{v}” is attached without a folder": {
+  "ru": "«{v}» подключено без папки",
+  "zh": "“{v}”已连接，但没有文件夹"},
+"“{v}” is open": {
+  "ru": "«{v}» открыто",
+  "zh": "“{v}”已打开"},
+"“{v}” is locked": {
+  "ru": "«{v}» закрыто",
+  "zh": "“{v}”已锁定"},
+"Encrypted image · {path}": {
+  "ru": "Зашифрованный образ · {path}",
+  "zh": "加密映像 · {path}"},
+"Cancel Delayed Lock": {
+  "ru": "Отменить отложенную блокировку",
+  "zh": "取消延迟锁定"},
+"What Happened…": {
+  "ru": "Что произошло…",
+  "zh": "发生了什么…"},
+"Lock “{v}”…": {
+  "ru": "Заблокировать «{v}»…",
+  "zh": "锁定“{v}”…"},
+"Lock by Force…": {
+  "ru": "Закрыть срочно…",
+  "zh": "强制锁定…"},
+"What Is Using “{v}”": {
+  "ru": "Чем занято «{v}»",
+  "zh": "查看“{v}”的占用情况"},
+"Open in Finder": {
+  "ru": "Открыть в Finder",
+  "zh": "在“访达”中打开"},
+"Mount in {path}…": {
+  "ru": "Подключить в {path}…",
+  "zh": "装载到 {path}…"},
+"Unlock “{v}”…": {
+  "ru": "Разблокировать «{v}»…",
+  "zh": "解锁“{v}”…"},
+"Create or Choose a Vault…": {
+  "ru": "Выбрать или создать хранилище…",
+  "zh": "新建或选择保险库…"},
+"Run Claude in the Cage": {
+  "ru": "Запустить Claude в клетке",
+  "zh": "在笼子中运行 Claude"},
+"Internet in the Cage": {
+  "ru": "Интернет в клетке",
+  "zh": "笼子内联网"},
+"Run Claude Code without the Cage": {
+  "ru": "Запустить Claude Code без клетки",
+  "zh": "不使用笼子运行 Claude Code"},
+"Run Codex without the Cage": {
+  "ru": "Запустить Codex без клетки",
+  "zh": "不使用笼子运行 Codex"},
+"Where Agent Data Is Stored…": {
+  "ru": "Где лежат данные агентов…",
+  "zh": "智能体数据的位置…"},
+"Refresh Status": {
+  "ru": "Обновить статус",
+  "zh": "刷新状态"},
+"Why Can’t “{v}” Be Locked?": {
+  "ru": "Почему нельзя закрыть «{v}»?",
+  "zh": "为什么无法锁定“{v}”？"},
+"Change Vault…": {
+  "ru": "Сменить хранилище…",
+  "zh": "更换保险库…"},
+"About VaultCage…": {
+  "ru": "О программе VaultCage…",
+  "zh": "关于 VaultCage…"},
+"Quit VaultCage": {
+  "ru": "Выйти из VaultCage",
+  "zh": "退出 VaultCage"},
+"Lock “{v}”?": {
+  "ru": "Заблокировать «{v}»?",
+  "zh": "要锁定“{v}”吗？"},
+"Save your changes first. If the vault is in use, the app will try again every 30 seconds. You can cancel this in the menu.": {
+  "ru": "Сохраните изменения. Если хранилище окажется занято, программа будет повторять попытку каждые 30 секунд. Отменить ожидание можно в меню.",
+  "zh": "请先保存更改。如果保险库正在使用中，应用会每 30 秒重试一次，可在菜单中取消。"},
+"Lock": {
+  "ru": "Заблокировать",
+  "zh": "锁定"},
+"Programs are using “{v}”": {
+  "ru": "Хранилище «{v}» держат программы",
+  "zh": "有程序正在使用“{v}”"},
+"You can ask them to quit. They get up to 10 seconds, then the vault is locked. Current Claude and Codex tasks will stop. Save your documents first.\n\nOr wait: the app will try again every 30 seconds until the vault is free.": {
+  "ru": "Можно попросить их завершиться. Они получат до 10 секунд, затем хранилище закроется. Текущие задачи Claude и Codex прервутся. Сохраните документы заранее.\n\nИли подождать: программа будет повторять попытку каждые 30 секунд, пока хранилище не освободится.",
+  "zh": "可以请求它们退出：最多等待 10 秒，然后锁定保险库。Claude 和 Codex 的当前任务会中断。请先保存文档。\n\n也可以等待：应用会每 30 秒重试一次，直到保险库不再被占用。"},
+"Quit Them and Lock": {
+  "ru": "Завершить и закрыть",
+  "zh": "退出程序并锁定"},
+"Wait": {
+  "ru": "Подождать",
+  "zh": "等待"},
+"“{v}” is still open": {
+  "ru": "«{v}» всё ещё открыто",
+  "zh": "“{v}”仍处于打开状态"},
+"Still running after 10 seconds: {n}.": {
+  "ru": "За 10 секунд не завершились: {n}.",
+  "zh": "10 秒后仍在运行：{n}。"},
+"the list is unavailable": {
+  "ru": "список получить не удалось",
+  "zh": "无法获取列表"},
+"“Lock by Force” stops them at once and disconnects the vault. Unsaved work will be lost. If you cancel, the app keeps trying gently every 30 seconds.": {
+  "ru": "«Закрыть срочно» остановит их сразу и отключит хранилище. Несохранённое пропадёт. При отмене программа будет повторять мягкую попытку каждые 30 секунд.",
+  "zh": "“强制锁定”会立即终止这些程序并断开保险库，未保存的内容将丢失。如果取消，应用会每 30 秒以普通方式重试。"},
+"Lock by Force": {
+  "ru": "Закрыть срочно",
+  "zh": "强制锁定"},
+"Lock “{v}” by force?": {
+  "ru": "Закрыть «{v}» срочно?",
+  "zh": "要强制锁定“{v}”吗？"},
+"All programs using the vault will be stopped at once and it will be disconnected by force. Unsaved work will be lost, and files being written may stay incomplete.": {
+  "ru": "Все программы, которые держат хранилище, будут остановлены сразу, а само оно отключено принудительно. Несохранённое пропадёт, файлы в процессе записи могут остаться недописанными.",
+  "zh": "所有占用保险库的程序会立即终止，保险库会被强制断开。未保存的内容将丢失，正在写入的文件可能不完整。"},
+"VaultCage {n} · early preview": {
+  "ru": "VaultCage {n} · ранняя версия",
+  "zh": "VaultCage {n} · 早期预览版"},
+"Vault: {path}. In the cage, Claude sees only the vault. Without the cage, an agent has your usual permissions. Quitting the app does not lock the vault. Automatic locking works while the app is running.": {
+  "ru": "Хранилище: {path}. В клетке Claude видит только хранилище. Без клетки у агента обычные ваши права. Выход из программы не закрывает хранилище. Автоблокировка работает, пока программа запущена.",
+  "zh": "保险库：{path}。在笼子中，Claude 只能看到保险库。不使用笼子时，智能体拥有您的全部常规权限。退出应用不会锁定保险库。自动锁定仅在应用运行时有效。"},
+"Check of “{v}”": {
+  "ru": "Проверка «{v}»",
+  "zh": "检查“{v}”"},
+"The app is inside “{v}”": {
+  "ru": "Приложение находится в «{v}»",
+  "zh": "应用位于“{v}”内"},
+"To lock the vault, start a copy of the app from another disk. A program inside the vault stops working once it is locked.": {
+  "ru": "Чтобы закрыть хранилище, запустите копию приложения с другого диска. Программа внутри хранилища перестанет работать после его закрытия.",
+  "zh": "要锁定保险库，请从其他磁盘运行本应用的副本。锁定后，保险库内的程序将无法使用。"},
+"Run without the cage?": {
+  "ru": "Запустить без клетки?",
+  "zh": "要在没有笼子的情况下运行吗？"},
+"Terminal will open in {path} with your usual shell settings. The agent will have all your usual permissions. To limit it to the vault, choose “Run Claude in the Cage”.": {
+  "ru": "Откроется Terminal в {path} с вашими обычными настройками. Агент получит все ваши обычные права. Чтобы он видел только хранилище, выберите «Запустить Claude в клетке».",
+  "zh": "终端将以您平常的设置在 {path} 中打开，智能体会拥有您的全部常规权限。若要让它只能看到保险库，请选择“在笼子中运行 Claude”。"},
+"Run": {
+  "ru": "Запустить",
+  "zh": "运行"},
+"Run Claude in the cage?": {
+  "ru": "Запустить Claude в клетке?",
+  "zh": "要在笼子中运行 Claude 吗？"},
+"Claude will see only the vault “{v}”. macOS will close your other folders, keys and passwords to it. The first time, log in to Claude again: this login stays in the vault.\n\nThe cage protects against mistakes and unwanted access. Claude can read and change what is in the vault itself.": {
+  "ru": "Claude увидит только хранилище «{v}». Остальные ваши папки, ключи и пароли закроет macOS. При первом запуске войдите в Claude ещё раз: этот вход останется в хранилище.\n\nКлетка защищает от ошибок и лишнего доступа. Всё, что лежит в самом хранилище, Claude может прочитать и изменить.",
+  "zh": "Claude 只能看到保险库“{v}”，macOS 会阻止它访问您的其他文件夹、密钥和密码。首次运行时请重新登录 Claude，登录信息会留在保险库内。\n\n笼子可以防止误操作和不必要的访问。保险库内的内容，Claude 可以读取和修改。"},
+"Allow internet in the cage?": {
+  "ru": "Разрешить интернет в клетке?",
+  "zh": "允许笼子内联网吗？"},
+"Git and package installs need it. The agent will be able to send data from the vault to any website. Applies from the next start of the cage.": {
+  "ru": "Понадобится для git и установки пакетов. Агент сможет отправить данные из хранилища на любой сайт. Действует со следующего запуска клетки.",
+  "zh": "git 和安装软件包需要联网。智能体将能够把保险库中的数据发送到任何网站。下次启动笼子时生效。"},
+"Allow": {
+  "ru": "Разрешить",
+  "zh": "允许"},
+"The action failed": {
+  "ru": "Действие не выполнено",
+  "zh": "操作未完成"},
+"Use of “{v}”": {
+  "ru": "Чем занято «{v}»",
+  "zh": "“{v}”的占用情况"},
+"Agent data · {path}": {
+  "ru": "Данные агентов · {path}",
+  "zh": "智能体数据 · {path}"},
+"Terminal is unavailable": {
+  "ru": "Terminal недоступен",
+  "zh": "终端不可用"},
+"Check the installation of the app.": {
+  "ru": "Проверьте установку приложения.",
+  "zh": "请检查应用的安装。"},
+"Could not open Terminal": {
+  "ru": "Не удалось открыть Terminal",
+  "zh": "无法打开终端"},
+"Check access to Terminal and to the app files.": {
+  "ru": "Проверьте доступ к Terminal и файлам приложения.",
+  "zh": "请检查对终端和应用文件的访问权限。"},
+"The cage did not start:": {
+  "ru": "Клетка не запущена:",
+  "zh": "笼子未启动："},
+"Info.plist is missing": {
+  "ru": "нет Info.plist",
+  "zh": "缺少 Info.plist"},
+"no vault": {
+  "ru": "нет хранилища",
+  "zh": "没有保险库"},
+"the vault is unavailable": {
+  "ru": "хранилище недоступно",
+  "zh": "保险库不可用"},
+"Claude Code was not found": {
+  "ru": "Claude Code не найден",
+  "zh": "未找到 Claude Code"},
+"the Claude proxy is not on this Mac; this is not supported yet": {
+  "ru": "прокси Claude не на этом Mac, такой случай пока не поддерживается",
+  "zh": "Claude 的代理服务器不在本机，暂不支持这种情况"},
+"the .agent folder was replaced by a link": {
+  "ru": "папка .agent подменена ссылкой",
+  "zh": ".agent 文件夹被替换成了链接"},
+"no space for the agent settings": {
+  "ru": "нет места для настроек агента",
+  "zh": "没有空间存放智能体设置"},
+"invalid line in cage-readonly:": {
+  "ru": "неверная строка в cage-readonly:",
+  "zh": "cage-readonly 中有无效的行："},
+"cage-readonly cannot be read": {
+  "ru": "cage-readonly не читается",
+  "zh": "无法读取 cage-readonly"},
+"cage.sb is missing": {
+  "ru": "нет cage.sb",
+  "zh": "缺少 cage.sb"},
+"Cage. The agent sees only this folder:": {
+  "ru": "Клетка. Агент видит только эту папку:",
+  "zh": "笼子已启动。智能体只能看到此文件夹："},
+"Internet: only through the proxy": {
+  "ru": "Интернет: только через прокси",
+  "zh": "网络：仅通过代理服务器"},
+"Internet: open to all websites": {
+  "ru": "Интернет: открыты все сайты",
+  "zh": "网络：可访问所有网站"},
+"This Mac has no local proxy, so the cage opens all websites although “Internet in the Cage” is off.": {
+  "ru": "На этом Mac нет локального прокси, поэтому клетка открывает все сайты, хотя галочка «Интернет в клетке» снята.",
+  "zh": "本机没有本地代理服务器，因此即使“笼子内联网”已关闭，笼子仍会开放所有网站。"},
+"Enter: continue, Ctrl-C: cancel": {
+  "ru": "Enter: продолжить, Ctrl-C: отменить",
+  "zh": "按 Enter 继续，按 Ctrl-C 取消"}
+}

@@ -11,13 +11,13 @@ mkdir -p "$mac" "$resources" dist
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 go vet ./...
 go test -count=1 ./...
-swiftc mac/AutoLock.swift mac/TestAutoLock.swift -o "$work/test-auto"
+swiftc mac/Text.swift mac/AutoLock.swift mac/TestAutoLock.swift -o "$work/test-auto"
 "$work/test-auto"
 sh mac/test-launch.sh
 swiftc -target arm64-apple-macosx14.0 mac/Icon.swift -o "$work/icon"
 "$work/icon" "$work" "$resources/VaultCage.icns"
 cp Info.plist "$app/Contents/Info.plist"
-cp LICENSE "$resources/LICENSE"
+cp LICENSE strings.json "$resources/"
 for agent in claude codex; do
   install -m 755 mac/launch.command "$resources/$agent.command"
 done
@@ -25,7 +25,7 @@ install -m 755 mac/cage.command "$resources/cage.command"
 install -m 644 mac/cage.sb "$resources/cage.sb"
 CGO_ENABLED=0 GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$mac/avctl" .
 cp mac/VaultCage.swift "$work/main.swift"
-swiftc -target arm64-apple-macosx14.0 -O mac/AutoLock.swift "$work/main.swift" -o "$mac/VaultCage"
+swiftc -target arm64-apple-macosx14.0 -O mac/Text.swift mac/AutoLock.swift "$work/main.swift" -o "$mac/VaultCage"
 codesign --force --sign - --timestamp=none "$mac/avctl"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict "$app"
