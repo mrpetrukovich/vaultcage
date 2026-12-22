@@ -279,8 +279,8 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard reply.ok else { alert(T("The vault was not changed"), reply.text); return }
         vault = Vault.load()
         (failedCheck, warning) = ("", "")
+        checking = false   // a check of the previous vault may still be waiting for this window
         if alert(T("The vault {path} is ready"), T("Open it now? macOS will ask for the password."), confirm: T("Open")) {
-            checking = false
             performAction("--prepare")
         } else { refresh() }
     }

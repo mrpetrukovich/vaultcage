@@ -153,8 +153,7 @@ func (m mac) plan(s snapshot) (macPlan, error) {
 		if mounted || ready {
 			return bad("The mount point check failed.")
 		}
-		entries, e := os.ReadDir(m.root)
-		if e != nil || len(entries) != 0 {
+		if !emptyFolder(m.root) {
 			return bad("The folder {path} is unavailable or contains files outside the image. Nothing was changed.")
 		}
 	} else if !os.IsNotExist(err) || ready {

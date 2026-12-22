@@ -37,6 +37,16 @@ func TestMacPreflight(t *testing.T) {
 	} {
 		expect(snapshot{[]image{img}}, false)
 	}
+	marker := filepath.Join(m.root, ".autodiskmounted")
+	for text, ok := range map[string]bool{"": true, "data": false} {
+		if e := os.WriteFile(marker, []byte(text), 0600); e != nil {
+			t.Fatal(e)
+		}
+		expect(snapshot{}, ok)
+	}
+	if e := os.Remove(marker); e != nil {
+		t.Fatal(e)
+	}
 	if e := os.WriteFile(filepath.Join(m.root, ".hidden"), nil, 0600); e != nil {
 		t.Fatal(e)
 	}

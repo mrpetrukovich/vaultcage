@@ -42,16 +42,30 @@ func loadVault(home string) (mac, error) {
 	return mac{filepath.Join(home, name), image}, nil
 }
 
+// emptyFolder ignores the empty marker that hdiutil leaves in the mount point
+// when a vault is opened again before macOS has finished closing it.
+func emptyFolder(root string) bool {
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return false
+	}
+	for _, entry := range entries {
+		info, err := entry.Info()
+		if err != nil || entry.Name() != ".autodiskmounted" || !info.Mode().IsRegular() || info.Size() != 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // freeFolder accepts a missing or empty folder that can become the mount point.
 func freeFolder(root string) error {
 	st, err := os.Lstat(root)
 	if os.IsNotExist(err) {
 		return nil
 	}
-	if err == nil && st.IsDir() {
-		if entries, e := os.ReadDir(root); e == nil && len(entries) == 0 {
-			return nil
-		}
+	if err == nil && st.IsDir() && emptyFolder(root) {
+		return nil
 	}
 	return message("A folder with this name already exists in your home folder and is not empty. Choose another name.")
 }

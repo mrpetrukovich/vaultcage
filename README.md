@@ -4,6 +4,8 @@
 
 **An encrypted vault for your projects, and a cage that keeps Claude Code inside it. For macOS, from the menu bar.**
 
+<img src="docs/cage-en.png" alt="The window that starts Claude in the cage" width="300">
+
 A coding agent runs with your permissions. It can read your SSH keys, browser data and every other project on the Mac. Its chat history and login stay on the disk as ordinary files. VaultCage puts the project, the history and the login into one encrypted disk image and lets Claude see nothing else.
 
 - **Vault.** An AES-256 disk image that opens as a folder. When it is locked, nobody can read it without the password. It locks by timer, on screen lock, on sleep and when you close the lid.
