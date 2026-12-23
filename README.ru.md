@@ -1,6 +1,6 @@
 # VaultCage
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Границы защиты](SECURITY.ru.md) · [Изменения](CHANGELOG.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Границы защиты](SECURITY.ru.md) · [Изменения](CHANGELOG.md) · [Статья](docs/article.ru.md)
 
 **Зашифрованное хранилище для проектов и клетка, которая не выпускает из него Claude Code. Для Mac, из строки меню.**
 

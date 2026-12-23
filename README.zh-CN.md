@@ -1,6 +1,6 @@
 # VaultCage
 
-[English](README.md) · [Русский](README.ru.md) · [安全边界](SECURITY.zh-CN.md) · [更新日志](CHANGELOG.md)
+[English](README.md) · [Русский](README.ru.md) · [安全边界](SECURITY.zh-CN.md) · [更新日志](CHANGELOG.md) · [文章](docs/article.zh-CN.md)
 
 **一个存放项目的加密保险库，加上一个把 Claude Code 关在里面的笼子。适用于 macOS，从菜单栏使用。**
 

@@ -1,6 +1,6 @@
 # VaultCage
 
-[Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Security limits](SECURITY.md) · [Changelog](CHANGELOG.md)
+[Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Security limits](SECURITY.md) · [Changelog](CHANGELOG.md) · [Why I built it](docs/article.md)
 
 **An encrypted vault for your projects, and a cage that keeps Claude Code inside it. For macOS, from the menu bar.**
 
