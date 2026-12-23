@@ -34,6 +34,9 @@ func start(args []string) error {
 			if mode, ok := strings.CutPrefix(args[0], "--tunnel="); ok {
 				return serveTunnel(home, mode)
 			}
+			if owner, ok := strings.CutPrefix(args[0], "--route="); ok {
+				return serveRoute(home, owner)
+			}
 			switch args[0] {
 			case "--servers":
 				list, err := loadServers(home)

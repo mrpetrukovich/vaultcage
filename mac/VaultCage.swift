@@ -162,6 +162,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if protection.settings.sleep { protection.lid(MacSensors.lidClosed()) }
         updateClock()
         checkProtection()
+        keepRoute()
         if now >= nextRefresh && !confirming { refresh() }
     }
 
@@ -217,6 +218,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.autoenablesItems = false
         item.menu = menu
         configureLock()
+        keepRoute()
         refresh()
         let clock = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.tick() }
         timer = clock
@@ -480,6 +482,21 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    // The only way out for every claude on this Mac while the list of servers is not empty.
+    private var route: Process?
+    private func keepRoute() {
+        let list = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/VaultCage/servers")
+        guard route?.isRunning != true,
+              let size = try? FileManager.default.attributesOfItem(atPath: list.path)[.size] as? Int, size > 0 else { return }
+        let p = Process()
+        p.executableURL = helper
+        p.arguments = ["--route=\(getpid())"]
+        p.currentDirectoryURL = URL(fileURLWithPath: "/")
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        if (try? p.run()) != nil { route = p }
+    }
+
     private func editServers() {
         let saved = execute("--servers")
         var text = saved.text
@@ -498,7 +515,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             scroll.borderType = .bezelBorder
             let a = NSAlert()
             a.messageText = T("Servers")
-            a.informativeText = T("One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, Claude started here and the programs it runs reach the network only through these servers. If none answers, there is no network. An empty list turns this off.")
+            a.informativeText = T("One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, every Claude Code on this Mac reaches the network only through these servers. If none answers or VaultCage is closed, Claude has no network. An empty list turns this off and returns the previous settings.")
             a.accessoryView = scroll
             a.addButton(withTitle: T("Save and Check"))
             a.addButton(withTitle: T("Cancel"))
@@ -508,12 +525,15 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             text = field.string
             let reply = execute("--save-servers", input: text)
             guard reply.ok else { alert(T("The list was not saved"), reply.text); continue }
+            route?.terminate()
+            route?.waitUntilExit()
+            keepRoute()
             break
         }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         DispatchQueue.global(qos: .userInitiated).async {
             let reply = execute("--check-servers")
-            DispatchQueue.main.async { self.alert(T("Check of the servers"), reply.text + "\n\n" + T("The address after the arrow is the one websites see. The list applies from the next start of Claude.")) }
+            DispatchQueue.main.async { self.alert(T("Check of the servers"), reply.text + "\n\n" + T("The address after the arrow is the one websites see. Restart the Claude windows that are already open.")) }
         }
     }
 

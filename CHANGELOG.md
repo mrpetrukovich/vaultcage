@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- Your own servers: with a list in “Servers…”, Claude and every program it starts reach the network only through your servers over SSH, in the cage and without it. The next server takes over when one is gone. If none answers, there is no network and no direct route.
+- Your own servers: with a list in “Servers…”, every Claude Code on this Mac reaches the network only through your servers over SSH. The next server takes over when one is gone. If none answers or VaultCage is closed, Claude has no network and does not go direct. For Claude started from VaultCage, macOS also denies every other route to the programs it runs.
 
 ## 0.2.0
 

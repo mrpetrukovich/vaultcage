@@ -11,6 +11,7 @@ import (
 	"net/http/httputil"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -76,7 +77,10 @@ func saveServers(home string, input io.Reader) error {
 	if err = os.WriteFile(file+".new", []byte(strings.Join(list, "\n")), 0o600); err != nil {
 		return err
 	}
-	return os.Rename(file+".new", file)
+	if err = os.Rename(file+".new", file); err != nil {
+		return err
+	}
+	return setRoute(home, len(list) > 0)
 }
 
 func sshCommand(server string, socks int, hostKeys string) *exec.Cmd {
@@ -220,6 +224,16 @@ func (t *tunnel) connect() (*link, error) {
 	return nil, message("None of your servers answers. The direct route stays closed.")
 }
 
+func (t *tunnel) close() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.current != nil {
+		t.current.stop()
+	}
+}
+
+func notifyStop(stop chan<- os.Signal) { signal.Notify(stop, syscall.SIGTERM, syscall.SIGINT) }
+
 func (t *tunnel) dial(ctx context.Context, _, address string) (net.Conn, error) {
 	l, err := t.connect()
 	if err != nil {
@@ -327,11 +341,7 @@ func serveTunnel(home, mode string) error {
 	for syscall.Kill(pid, 0) == nil {
 		time.Sleep(time.Second)
 	}
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	if t.current != nil {
-		t.current.stop()
-	}
+	t.close()
 	return nil
 }
 

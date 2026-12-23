@@ -130,3 +130,47 @@ func TestTunnelReserve(t *testing.T) {
 	up["reserve"] = nil
 	step("api.anthropic.com:443", "502") // no server: no network, never a direct connection
 }
+
+func TestRoute(t *testing.T) {
+	home := t.TempDir()
+	file := home + "/.claude/settings.json"
+	os.MkdirAll(home+"/.claude", 0o700)
+	const own = `{"model":"x","big":12345678901234567890,"env":{"HTTPS_PROXY":"http://old:1","KEEP":"<a>"}}`
+	os.WriteFile(file, []byte(own), 0o640)
+	check := func(want ...string) {
+		t.Helper()
+		data, _ := os.ReadFile(file)
+		for _, part := range want {
+			if !strings.Contains(string(data), part) {
+				t.Fatalf("no %s in %s", part, data)
+			}
+		}
+	}
+	for range 2 { // saving twice must not lose the first values
+		if err := saveServers(home, strings.NewReader("me@host")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check(`"HTTPS_PROXY": "http://127.0.0.1:18960"`, `"https_proxy": "http://127.0.0.1:18960"`, `"KEEP": "<a>"`, "12345678901234567890")
+	// Another program put its own proxy back.
+	os.WriteFile(file, []byte(own), 0o640)
+	if err := setRoute(home, true); err != nil {
+		t.Fatal(err)
+	}
+	check(`"HTTPS_PROXY": "http://127.0.0.1:18960"`)
+	if err := saveServers(home, strings.NewReader("")); err != nil {
+		t.Fatal(err)
+	}
+	check(`"HTTPS_PROXY": "http://old:1"`, `"KEEP": "<a>"`)
+	if data, _ := os.ReadFile(file); strings.Contains(string(data), "18960") {
+		t.Fatal(string(data))
+	}
+	if st, _ := os.Stat(file); st.Mode().Perm() != 0o640 {
+		t.Error(st.Mode())
+	}
+	os.WriteFile(file, []byte("{broken"), 0o600)
+	if saveServers(home, strings.NewReader("me@host")) == nil {
+		t.Error("damaged settings accepted")
+	}
+	check("{broken")
+}
