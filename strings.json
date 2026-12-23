@@ -638,13 +638,16 @@
 "Check of the servers": {
   "ru": "Проверка серверов",
   "zh": "服务器检查"},
-"The address after the arrow is the one websites see. Restart the Claude windows that are already open.": {
-  "ru": "Адрес после стрелки видят сайты. Уже открытые окна Claude перезапустите.",
-  "zh": "箭头后的地址是网站看到的地址。请重新启动已打开的 Claude 窗口。"},
+"The address after the arrow is the one websites see. Open a new Terminal window and restart the Claude windows that are already open.": {
+  "ru": "Адрес после стрелки видят сайты. Откройте новое окно Терминала, а уже открытые окна Claude перезапустите.",
+  "zh": "箭头后的地址是网站看到的地址。请打开新的终端窗口，并重新启动已打开的 Claude 窗口。"},
 "One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, every Claude Code on this Mac reaches the network only through these servers. If none answers or VaultCage is closed, Claude has no network. An empty list turns this off and returns the previous settings.": {
   "ru": "Один сервер на строку: user@адрес или user@адрес:порт. Первый основной, остальные резервные. Вход по SSH-ключу.\n\nПока список не пуст, любой Claude Code на этом Mac выходит в сеть только через эти серверы. Если ни один не отвечает или VaultCage закрыта, у Claude нет сети. Пустой список отключает это правило и возвращает прежние настройки.",
   "zh": "每行一个服务器：user@地址 或 user@地址:端口。第一个是主服务器，其余为备用。使用 SSH 密钥登录。\n\n列表非空时，这台 Mac 上的所有 Claude Code 只能通过这些服务器访问网络。如果都没有响应或 VaultCage 已退出，Claude 将没有网络。清空列表即可关闭此规则并恢复之前的设置。"},
 "This file is damaged and was not changed:": {
   "ru": "Файл повреждён, он не изменён:",
-  "zh": "此文件已损坏，未作更改："}
+  "zh": "此文件已损坏，未作更改："},
+"Claude goes only through your servers. Open VaultCage and start Claude again.": {
+  "ru": "Claude выходит в сеть только через ваши серверы. Откройте VaultCage и запустите Claude снова.",
+  "zh": "Claude 只能通过您的服务器联网。请打开 VaultCage，然后重新启动 Claude。"}
 }

@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -167,6 +168,25 @@ func TestRoute(t *testing.T) {
 	}
 	if st, _ := os.Stat(file); st.Mode().Perm() != 0o640 {
 		t.Error(st.Mode())
+	}
+	// Terminal: only our block comes and goes, and a repeated save does not add another one.
+	rc := home + "/.zshrc"
+	os.WriteFile(rc, []byte("alias claude=x\nexport A=1"), 0o600)
+	for range 2 {
+		if err := setShell(home, "/Apps/it's/run", true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	data, _ := os.ReadFile(rc)
+	if strings.Count(string(data), shellStart) != 1 {
+		t.Fatal(string(data))
+	}
+	if out, _ := exec.Command("/bin/zsh", "-fc", "setopt aliases; . "+rc+"; whence -f claude").CombinedOutput(); !strings.Contains(string(out), "run") {
+		t.Fatal(string(out))
+	}
+	setShell(home, "", false)
+	if data, _ = os.ReadFile(rc); string(data) != "alias claude=x\nexport A=1\n" {
+		t.Fatalf("%q", data)
 	}
 	os.WriteFile(file, []byte("{broken"), 0o600)
 	if saveServers(home, strings.NewReader("me@host")) == nil {

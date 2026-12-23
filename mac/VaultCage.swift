@@ -533,7 +533,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         DispatchQueue.global(qos: .userInitiated).async {
             let reply = execute("--check-servers")
-            DispatchQueue.main.async { self.alert(T("Check of the servers"), reply.text + "\n\n" + T("The address after the arrow is the one websites see. Restart the Claude windows that are already open.")) }
+            DispatchQueue.main.async { self.alert(T("Check of the servers"), reply.text + "\n\n" + T("The address after the arrow is the one websites see. Open a new Terminal window and restart the Claude windows that are already open.")) }
         }
     }
 

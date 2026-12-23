@@ -83,7 +83,7 @@ if [ -z "$LIVE" ]; then
  list="$B/Library/Application Support/VaultCage/servers"; net="$B/VaultCage.app/Contents/Resources/net.sb"
  echo nobody@127.0.0.1:1 > "$list"; refused "no server answers" "no connection to your servers"
  defaults write $ID cageInternet -bool true; refused "no server answers, internet on" "no connection to your servers"; defaults delete $ID cageInternet
- "$B/VaultCage.app/Contents/Resources/claude.command" >/dev/null 2>"$B/err"; [ $? != 0 ] && grep -q "no connection to your servers" "$B/err"; ok $? "without the cage: no server answers, no launch"
+ if ! /usr/bin/nc -z 127.0.0.1 18960 2>/dev/null; then "$B/VaultCage.app/Contents/Resources/only-servers.command" >/dev/null 2>"$B/err"; [ $? != 0 ] && grep -q "Open VaultCage" "$B/err"; ok $? "without the cage: the app is closed, no launch"; fi
  echo '-oProxyCommand=x' > "$list"; refused "damaged list" "cannot be read"
  rm "$list"
  out(){ /usr/bin/sandbox-exec -D PORT=$PROXY -D AGENT=/nonexistent -D CONFIG="${list%/*}" -f "$net" "$@"; }

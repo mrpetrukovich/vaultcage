@@ -15,7 +15,7 @@ cat > "$base/Contents/MacOS/avctl" <<'STUB'
 case "$1" in
   --root) echo "$HOME/Vault" ;;
   --verify) test "$BLOCK" = no ;;
-  --servers) ;;
+  --servers) printf %s "$SERVERS" ;;
   *) exit 1 ;;
 esac
 STUB
@@ -27,6 +27,11 @@ for mode in claude codex; do
  if env -i HOME="$base" ZDOTDIR="$base" BLOCK=all PATH=/bin:/usr/bin "$script"; then echo "FAIL $mode"; exit 1; fi
  echo "PASS $mode: folder, environment, denied on failed check"
 done
+printf '#!/bin/sh\necho limited\n' > "$base/Contents/Resources/only-servers.command"; chmod +x "$base/Contents/Resources/only-servers.command"
+for pair in claude=limited codex=codex:0:Vault:existing; do
+ test "$(env -i HOME="$base" ZDOTDIR="$base" BLOCK=no SERVERS=me@host PATH=/bin:/usr/bin "$base/Contents/Resources/${pair%%=*}.command")" = "${pair#*=}"
+done
+echo "PASS with servers: claude starts only under the network limit"
 install -m 755 mac/launch.command "$base/Contents/Resources/other.command"
 if env -i HOME="$base" ZDOTDIR="$base" BLOCK=no PATH=/bin:/usr/bin "$base/Contents/Resources/other.command"; then echo "FAIL unknown"; exit 1; fi
 echo "PASS unknown script name rejected"

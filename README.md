@@ -11,7 +11,7 @@ A coding agent runs with your permissions. It can read your SSH keys, browser da
 - **Vault.** An AES-256 disk image that opens as a folder. When it is locked, nobody can read it without the password. It locks by timer, on screen lock, on sleep and when you close the lid.
 - **Cage.** Claude sees only the open vault. macOS denies access to the rest of your home folder, the keychain, other apps and other local services.
 - **Internet switch.** With a local proxy, only that proxy is reachable by default. The switch opens other websites.
-- **Your own servers.** Enter them in “Servers…”, and every Claude Code on this Mac reaches the network only through them, wherever you start it, usage statistics included. The first server is the main one, the others are the reserve. If none answers or VaultCage is closed, Claude has no network instead of a direct connection. For Claude started from VaultCage, macOS also holds every program it runs to the same route. Login is by SSH key.
+- **Only your servers.** Enter them in “Servers…”, and Claude Code on this Mac has no other way out. Start `claude` in Terminal or from VaultCage, and macOS holds it, every program it runs and its usage statistics to your servers. The first is the main one, the others are the reserve. If none answers or VaultCage is closed, there is no network instead of a direct connection. Login is by SSH key.
 - **No account, telemetry or third-party packages.** Go standard library, Swift and tools built into macOS. No virtual machine to download.
 
 > Early preview. Apple Silicon, macOS 14 or newer. The interface is in English, Russian and Chinese and follows the language of your Mac.

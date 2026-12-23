@@ -3,12 +3,14 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -63,8 +65,58 @@ func writeObject(file string, object map[string]any) error {
 	return os.Rename(file+".vaultcage", file)
 }
 
-// setRoute closes the direct route of Claude, or gives back the settings found before that.
+const shellStart, shellEnd = "# BEGIN VaultCage servers", "# END VaultCage servers"
+
+// setShell makes "claude" in Terminal start under the sandbox that closes the network
+// for every program Claude runs. Only our marked block in ~/.zshrc is ever changed.
+func setShell(home, launcher string, on bool) error {
+	file := filepath.Join(home, ".zshrc")
+	if real, err := filepath.EvalSymlinks(file); err == nil {
+		file = real
+	}
+	data, err := os.ReadFile(file)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	text := string(data)
+	if start := strings.Index(text, shellStart); start >= 0 {
+		end := strings.Index(text[start:], shellEnd)
+		if end < 0 {
+			return fmt.Errorf("%s %s", tr("This file is damaged and was not changed:"), file)
+		}
+		text = text[:start] + strings.TrimPrefix(text[start+end+len(shellEnd):], "\n")
+	}
+	if on {
+		if text != "" && !strings.HasSuffix(text, "\n") {
+			text += "\n"
+		}
+		quoted := "'" + strings.ReplaceAll(launcher, "'", `'\''`) + "'"
+		text += shellStart + "\nunalias claude 2>/dev/null\nfunction claude { " + quoted + " \"$@\"; }\n" + shellEnd + "\n"
+	}
+	if text == string(data) {
+		return nil
+	}
+	mode := os.FileMode(0o644)
+	if st, err := os.Stat(file); err == nil {
+		mode = st.Mode().Perm()
+	}
+	if err = os.WriteFile(file+".vaultcage", []byte(text), mode); err != nil {
+		return err
+	}
+	return os.Rename(file+".vaultcage", file)
+}
+
 func setRoute(home string, on bool) error {
+	program, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	launcher := filepath.Join(filepath.Dir(filepath.Dir(program)), "Resources/only-servers.command")
+	return errors.Join(setSettings(home, on), setShell(home, launcher, on))
+}
+
+// setSettings closes the direct route of Claude, or gives back the settings found before that.
+func setSettings(home string, on bool) error {
 	file := filepath.Join(home, ".claude/settings.json")
 	if real, err := filepath.EvalSymlinks(file); err == nil {
 		file = real
