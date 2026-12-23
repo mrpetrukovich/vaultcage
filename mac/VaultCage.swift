@@ -1,3 +1,4 @@
+import ServiceManagement
 import AppKit
 import UserNotifications
 
@@ -219,6 +220,10 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.menu = menu
         configureLock()
         keepRoute()
+        // Start with the Mac from the first launch on. Turned off in System Settings (.requiresApproval), it stays off.
+        if Bundle.main.bundlePath.hasPrefix("/Applications/"), SMAppService.mainApp.status != .enabled, SMAppService.mainApp.status != .requiresApproval {
+            do { try SMAppService.mainApp.register() } catch { NSLog("Login item: %@", error.localizedDescription) }
+        }
         refresh()
         let clock = Timer(timeInterval: 5, repeats: true) { [weak self] _ in self?.tick() }
         timer = clock
