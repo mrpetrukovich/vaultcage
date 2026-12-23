@@ -143,6 +143,23 @@ enum MacSensors {
         return least.map { Int($0 / 1_000_000_000) }
     }
 
+    private static var lidChanged: ((Bool) -> Void)?
+
+    // macOS reports the lid at once, even when it is open again a moment later and the Mac never slept.
+    @discardableResult
+    static func watchLid(_ handler: @escaping (Bool) -> Void) -> Bool {
+        let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+        guard root != 0, let port = IONotificationPortCreate(kIOMainPortDefault) else { return false }
+        defer { IOObjectRelease(root) }
+        lidChanged = handler
+        IONotificationPortSetDispatchQueue(port, .main)
+        var token: io_object_t = 0  // kept, like the port, until the program quits
+        return IOServiceAddInterestNotification(port, root, kIOGeneralInterest, { _, _, type, argument in
+            // kIOPMMessageClamshellStateChange; bit 0 is kClamshellStateBit
+            if type == 0xE003_4100 { MacSensors.lidChanged?(UInt(bitPattern: argument) & 1 == 1) }
+        }, nil, &token) == KERN_SUCCESS
+    }
+
     static func lidClosed() -> Bool? {
         let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
         guard root != 0 else { return nil }

@@ -112,6 +112,11 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             saveSettings(yes ? LockSettings(minutes: 15, screen: true, sleep: true) : LockSettings())
         }
         protection.lid(MacSensors.lidClosed())
+        MacSensors.watchLid { [weak self] closed in
+            guard let self, self.protection.settings.sleep else { return }
+            self.protection.lid(closed)
+            self.checkProtection()
+        }
         let workspace = NSWorkspace.shared.notificationCenter
         workspace.addObserver(self, selector: #selector(willSleep(_:)), name: NSWorkspace.willSleepNotification, object: nil)
         workspace.addObserver(self, selector: #selector(didWake(_:)), name: NSWorkspace.didWakeNotification, object: nil)

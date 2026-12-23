@@ -65,6 +65,7 @@ struct TestAutoLock {
         precondition(!plan.record("busy", now: 5))
         plan.disconnected()
         precondition(plan.failure.isEmpty && plan.retryAfter == 0)
+        precondition(MacSensors.watchLid { _ in })
         print("PASS lock, lid, sleep, busy queue, notification deduplication")
         let reply = Data(#"{"session":"101-disk5s1","reason":"busy"}"#.utf8)
         let active = DeferredLock.decode(status: 75, data: reply)!
