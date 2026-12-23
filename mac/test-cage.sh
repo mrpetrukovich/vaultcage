@@ -78,5 +78,20 @@ if [ -z "$LIVE" ]; then
  echo | bare > "$B/err" 2>&1 && grep -q "no local proxy" "$B/err"; ok $? "no proxy: Enter continues"
 fi
 cp "$B/s" "$B/.claude/settings.json"
+if [ -z "$LIVE" ]; then
+ # The user's own servers: nothing answers on this port, so there must be no launch and no direct route.
+ list="$B/Library/Application Support/VaultCage/servers"; net="$B/VaultCage.app/Contents/Resources/net.sb"
+ echo nobody@127.0.0.1:1 > "$list"; refused "no server answers" "no connection to your servers"
+ defaults write $ID cageInternet -bool true; refused "no server answers, internet on" "no connection to your servers"; defaults delete $ID cageInternet
+ "$B/VaultCage.app/Contents/Resources/claude.command" >/dev/null 2>"$B/err"; [ $? != 0 ] && grep -q "no connection to your servers" "$B/err"; ok $? "without the cage: no server answers, no launch"
+ echo '-oProxyCommand=x' > "$list"; refused "damaged list" "cannot be read"
+ rm "$list"
+ out(){ /usr/bin/sandbox-exec -D PORT=$PROXY -D AGENT=/nonexistent -D CONFIG="${list%/*}" -f "$net" "$@"; }
+ shut(){ local t=$1; shift; "$@" >/dev/null 2>&1; local o=$?; out "$@" >/dev/null 2>&1; [ $? != 0 ] && [ $o = 0 ]; ok $? "denied without the cage: $t"; }
+ out /bin/sh -c "/usr/bin/curl -fsS -m 5 --noproxy '*' -o /dev/null http://127.0.0.1:$PROXY/"; ok $? "allowed without the cage: the tunnel"
+ shut "another local service, from a child program" /bin/sh -c "/usr/bin/curl -fsS -m 5 --noproxy '*' -o /dev/null http://127.0.0.1:$OTHER/"
+ shut "website by address (UDP)" python3 -c 'import socket;s=socket.socket(2,2);s.connect(("192.0.2.1",53));s.send(b"x")'
+ shut "changing the list of servers" /usr/bin/touch "${list%/*}/x"
+fi
 [ -z "$2" ] || . "$2"
 exit $F

@@ -23,6 +23,7 @@ for agent in claude codex; do
 done
 install -m 755 mac/cage.command "$resources/cage.command"
 install -m 644 mac/cage.sb "$resources/cage.sb"
+install -m 644 mac/net.sb "$resources/net.sb"
 CGO_ENABLED=0 GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$mac/avctl" .
 cp mac/VaultCage.swift "$work/main.swift"
 swiftc -target arm64-apple-macosx14.0 -O mac/Text.swift mac/AutoLock.swift "$work/main.swift" -o "$mac/VaultCage"

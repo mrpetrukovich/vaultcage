@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Your own servers: with a list in “Servers…”, Claude and every program it starts reach the network only through your servers over SSH, in the cage and without it. The next server takes over when one is gone. If none answers, there is no network and no direct route.
+
 ## 0.2.0
 
 - Interface, README and security notes in English, Russian and Chinese. The language follows the Mac.

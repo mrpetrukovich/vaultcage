@@ -15,6 +15,7 @@ cat > "$base/Contents/MacOS/avctl" <<'STUB'
 case "$1" in
   --root) echo "$HOME/Vault" ;;
   --verify) test "$BLOCK" = no ;;
+  --servers) ;;
   *) exit 1 ;;
 esac
 STUB

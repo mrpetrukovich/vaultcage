@@ -26,6 +26,15 @@ if [[ -n $proxy ]]; then
 fi
 internet=$(/usr/bin/defaults read "$id" cageInternet 2>/dev/null) || internet=0
 open=0; [[ $internet == 1 || $port == 0 ]] && open=1
+# With the user's own servers there is no other route: the sandbox opens only the tunnel.
+servers=$("$ctl" --servers) || fail 'the list of servers cannot be read'
+if [[ -n $servers ]]; then
+  open=0 mode=claude; [[ $internet == 1 ]] && mode=all
+  exec {tunnel}< <("$ctl" "--tunnel=$mode:$$")
+  read -r port server <&$tunnel && [[ $port == <1-65535> ]] || fail 'no connection to your servers'
+  exec {tunnel}<&-
+  proxy=http://127.0.0.1:$port
+fi
 
 home=$vault/.agent
 [[ ! -L $home && ! -L $home/tmp ]] || fail 'the .agent folder was replaced by a link'
@@ -70,7 +79,10 @@ fi
 if [[ $# == 0 ]]; then
   set -- "$claude"
   print -r -- "$(say 'Cage. The agent sees only this folder:') $vault"
-  if (( open )); then say 'Internet: open to all websites'; else print -r -- "$(say 'Internet: only through the proxy') $proxy"; fi
+  if [[ -n $servers ]]; then
+    print -r -- "$(say 'Network: only through your server') $server"
+    [[ $internet == 1 ]] && say 'Internet: open to all websites'
+  elif (( open )); then say 'Internet: open to all websites'; else print -r -- "$(say 'Internet: only through the proxy') $proxy"; fi
   if [[ $open == 1 && $internet != 1 ]]; then
     say 'This Mac has no local proxy, so the cage opens all websites although “Internet in the Cage” is off.'
     read -r "?$(say 'Enter: continue, Ctrl-C: cancel') " || exit 1

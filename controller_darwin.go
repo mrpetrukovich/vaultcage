@@ -31,6 +31,21 @@ func start(args []string) error {
 			if name, ok := strings.CutPrefix(args[0], "--create-vault="); ok {
 				return createVault(home, name, os.Stdin)
 			}
+			if mode, ok := strings.CutPrefix(args[0], "--tunnel="); ok {
+				return serveTunnel(home, mode)
+			}
+			switch args[0] {
+			case "--servers":
+				list, err := loadServers(home)
+				if len(list) > 0 {
+					fmt.Println(strings.Join(list, "\n"))
+				}
+				return err
+			case "--save-servers":
+				return saveServers(home, os.Stdin)
+			case "--check-servers":
+				return checkServers(home)
+			}
 		}
 		m, _ = loadVault(home)
 	}

@@ -363,6 +363,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         add(T("Run Claude in the Cage"),"shield.lefthalf.filled","cage","1",active && volume != nil)
         add(T("Internet in the Cage"),"network","cage-internet","",!busy).state = UserDefaults.standard.bool(forKey: "cageInternet") ? .on : .off
+        add(T("Servers…"),"server.rack","servers","",active)
         add(T("Run Claude Code without the Cage"),"terminal","claude","2",active && volume != nil)
         add(T("Run Codex without the Cage"),"terminal","codex","3",active && volume != nil)
         add(T("Where Agent Data Is Stored…"),"doc.text.magnifyingglass","--history","i",active && ready)
@@ -469,12 +470,50 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if alert(T("Run without the cage?"),T("Terminal will open in {path} with your usual shell settings. The agent will have all your usual permissions. To limit it to the vault, choose “Run Claude in the Cage”."), confirm:T("Run")) { performAction("--prepare", agent:id) }
         case "cage":
             if alert(T("Run Claude in the cage?"),T("Claude will see only the vault “{v}”. macOS will close your other folders, keys and passwords to it. The first time, log in to Claude again: this login stays in the vault.\n\nThe cage protects against mistakes and unwanted access. Claude can read and change what is in the vault itself."), confirm:T("Run")) { performAction("--prepare", agent:id) }
+        case "servers": editServers()
         case "cage-internet":
             let on = !UserDefaults.standard.bool(forKey: "cageInternet")
             if !on || alert(T("Allow internet in the cage?"),T("Git and package installs need it. The agent will be able to send data from the vault to any website. Applies from the next start of the cage."), confirm:T("Allow")) { UserDefaults.standard.set(on, forKey: "cageInternet") }
             render()
         case "--history","--open": performAction(id)
         default: break
+        }
+    }
+
+    private func editServers() {
+        let saved = execute("--servers")
+        var text = saved.text
+        if !saved.ok { alert(T("The list of servers is damaged"), saved.text); text = "" }
+        while true {
+            let field = NSTextView(frame: NSRect(x: 0, y: 0, width: 320, height: 90))
+            field.string = text
+            field.isRichText = false
+            field.isAutomaticTextReplacementEnabled = false
+            field.isAutomaticDashSubstitutionEnabled = false
+            field.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
+            field.setAccessibilityLabel(T("Servers"))
+            let scroll = NSScrollView(frame: field.frame)
+            scroll.documentView = field
+            scroll.hasVerticalScroller = true
+            scroll.borderType = .bezelBorder
+            let a = NSAlert()
+            a.messageText = T("Servers")
+            a.informativeText = T("One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, Claude started here and the programs it runs reach the network only through these servers. If none answers, there is no network. An empty list turns this off.")
+            a.accessoryView = scroll
+            a.addButton(withTitle: T("Save and Check"))
+            a.addButton(withTitle: T("Cancel"))
+            a.window.initialFirstResponder = field
+            NSApp.activate(ignoringOtherApps: true)
+            guard a.runModal() == .alertFirstButtonReturn else { return }
+            text = field.string
+            let reply = execute("--save-servers", input: text)
+            guard reply.ok else { alert(T("The list was not saved"), reply.text); continue }
+            break
+        }
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let reply = execute("--check-servers")
+            DispatchQueue.main.async { self.alert(T("Check of the servers"), reply.text + "\n\n" + T("The address after the arrow is the one websites see. The list applies from the next start of Claude.")) }
         }
     }
 

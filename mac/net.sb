@@ -1,0 +1,8 @@
+(version 1)
+; An agent without the cage, but with the user's own servers. Files stay open, the network does not:
+; Claude and every program it starts reach only the tunnel on PORT. No DNS, no other local service.
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip (string-append "localhost:" (param "PORT"))) (literal (param "AGENT")))
+; The agent must not change the route itself.
+(deny file-write* (subpath (param "CONFIG")))

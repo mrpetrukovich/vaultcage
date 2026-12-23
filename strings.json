@@ -595,5 +595,53 @@
   "zh": "本机没有本地代理服务器，因此即使“笼子内联网”已关闭，笼子仍会开放所有网站。"},
 "Enter: continue, Ctrl-C: cancel": {
   "ru": "Enter: продолжить, Ctrl-C: отменить",
-  "zh": "按 Enter 继续，按 Ctrl-C 取消"}
+  "zh": "按 Enter 继续，按 Ctrl-C 取消"},
+"This is not a server address:": {
+  "ru": "Это не адрес сервера:",
+  "zh": "这不是服务器地址："},
+"no answer": {
+  "ru": "нет ответа",
+  "zh": "没有响应"},
+"invalid address": {
+  "ru": "неверный адрес",
+  "zh": "地址无效"},
+"the server could not connect": {
+  "ru": "сервер не смог подключиться",
+  "zh": "服务器无法连接"},
+"None of your servers answers. The direct route stays closed.": {
+  "ru": "Ни один ваш сервер не отвечает. Прямой выход остаётся закрытым.",
+  "zh": "您的服务器均无响应。直连仍保持关闭。"},
+"the list of servers cannot be read": {
+  "ru": "не удалось прочитать список серверов",
+  "zh": "无法读取服务器列表"},
+"no connection to your servers": {
+  "ru": "нет связи с вашими серверами",
+  "zh": "无法连接到您的服务器"},
+"Network: only through your server": {
+  "ru": "Сеть: только через ваш сервер",
+  "zh": "网络：仅通过您的服务器"},
+"Servers…": {
+  "ru": "Серверы…",
+  "zh": "服务器…"},
+"Servers": {
+  "ru": "Серверы",
+  "zh": "服务器"},
+"The list of servers is damaged": {
+  "ru": "Список серверов повреждён",
+  "zh": "服务器列表已损坏"},
+"Save and Check": {
+  "ru": "Сохранить и проверить",
+  "zh": "保存并检查"},
+"The list was not saved": {
+  "ru": "Список не сохранён",
+  "zh": "列表未保存"},
+"Check of the servers": {
+  "ru": "Проверка серверов",
+  "zh": "服务器检查"},
+"The address after the arrow is the one websites see. The list applies from the next start of Claude.": {
+  "ru": "Адрес после стрелки видят сайты. Список действует со следующего запуска Claude.",
+  "zh": "箭头后的地址是网站看到的地址。列表从下次启动 Claude 起生效。"},
+"One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, Claude started here and the programs it runs reach the network only through these servers. If none answers, there is no network. An empty list turns this off.": {
+  "ru": "Один сервер на строку: user@адрес или user@адрес:порт. Первый основной, остальные резервные. Вход по SSH-ключу.\n\nПока список не пуст, Claude, запущенный отсюда, и программы, которые он запускает, выходят в сеть только через эти серверы. Если ни один не отвечает, сети нет. Пустой список отключает это правило.",
+  "zh": "每行一个服务器：user@地址 或 user@地址:端口。第一个是主服务器，其余为备用。使用 SSH 密钥登录。\n\n列表非空时，从这里启动的 Claude 及其运行的程序只能通过这些服务器访问网络。如果都没有响应，则没有网络。清空列表即可关闭此规则。"}
 }
