@@ -265,7 +265,23 @@ func (t *tunnel) allowed(address string) bool {
 	return false
 }
 
+// Apps and browsers ask here which way to take. Only Claude's own sites go through the servers.
+const proxyScript = `function FindProxyForURL(url, host) {
+  host = host.toLowerCase().replace(/\.$/, "");
+  var sites = ["anthropic.com", "claude.ai", "claude.com", "claudeusercontent.com", "claudemcpcontent.com",
+    "http-intake.logs.us5.datadoghq.com", "browser-intake-us5-datadoghq.com", "o1158394.ingest.us.sentry.io"];
+  for (var i = 0; i < sites.length; i++)
+    if (host == sites[i] || dnsDomainIs(host, "." + sites[i])) return "PROXY 127.0.0.1:18960";
+  return "DIRECT";
+}
+`
+
 func (t *tunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet && r.URL.Host == "" && r.URL.Path == "/proxy.pac" {
+		w.Header().Set("Content-Type", "application/x-ns-proxy-autoconfig")
+		io.WriteString(w, proxyScript)
+		return
+	}
 	if r.Method != http.MethodConnect {
 		address := r.URL.Host
 		if r.URL.Port() == "" {

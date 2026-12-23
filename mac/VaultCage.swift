@@ -497,6 +497,20 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if (try? p.run()) != nil { route = p }
     }
 
+    // Once per version: macOS asks for the administrator password itself. The block removes itself when the list is empty.
+    private func closeDirectRoute() -> Bool {
+        guard let script = Bundle.main.url(forResource: "block", withExtension: "sh") else { return false }
+        let installed = "/Library/PrivilegedHelperTools/local.vaultcage.block"
+        if FileManager.default.fileExists(atPath: installed), FileManager.default.contentsEqual(atPath: script.path, andPath: installed) { return true }
+        let list = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/VaultCage/servers").path
+        let command = ["/bin/bash", script.path, "install", list].map { "'" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" }.joined(separator: " ")
+        func quote(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\"" }
+        let prompt = T("VaultCage closes the direct route to Claude for all programs on this Mac.")
+        var error: NSDictionary?
+        NSAppleScript(source: "do shell script \(quote(command)) with prompt \(quote(prompt)) with administrator privileges")?.executeAndReturnError(&error)
+        return error == nil
+    }
+
     private func editServers() {
         let saved = execute("--servers")
         var text = saved.text
@@ -515,7 +529,7 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             scroll.borderType = .bezelBorder
             let a = NSAlert()
             a.messageText = T("Servers")
-            a.informativeText = T("One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, every Claude Code on this Mac reaches the network only through these servers. If none answers or VaultCage is closed, Claude has no network. An empty list turns this off and returns the previous settings.")
+            a.informativeText = T("One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, Claude on this Mac works only through these servers: Claude Code, the Claude app, the website and editors. If none answers or VaultCage is closed, Claude has no network. macOS will ask for the administrator password once. An empty list turns this off and returns the previous settings.")
             a.accessoryView = scroll
             a.addButton(withTitle: T("Save and Check"))
             a.addButton(withTitle: T("Cancel"))
@@ -528,6 +542,9 @@ final class Menu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             route?.terminate()
             route?.waitUntilExit()
             keepRoute()
+            if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !closeDirectRoute() {
+                alert(T("The direct route is not closed for all programs"), T("Without the administrator password the rule holds only Claude Code. The Claude app, browsers and editors can still connect directly. Save the list again to repeat."))
+            }
             break
         }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }

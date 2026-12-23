@@ -641,13 +641,22 @@
 "The address after the arrow is the one websites see. Open a new Terminal window and restart the Claude windows that are already open.": {
   "ru": "Адрес после стрелки видят сайты. Откройте новое окно Терминала, а уже открытые окна Claude перезапустите.",
   "zh": "箭头后的地址是网站看到的地址。请打开新的终端窗口，并重新启动已打开的 Claude 窗口。"},
-"One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, every Claude Code on this Mac reaches the network only through these servers. If none answers or VaultCage is closed, Claude has no network. An empty list turns this off and returns the previous settings.": {
-  "ru": "Один сервер на строку: user@адрес или user@адрес:порт. Первый основной, остальные резервные. Вход по SSH-ключу.\n\nПока список не пуст, любой Claude Code на этом Mac выходит в сеть только через эти серверы. Если ни один не отвечает или VaultCage закрыта, у Claude нет сети. Пустой список отключает это правило и возвращает прежние настройки.",
-  "zh": "每行一个服务器：user@地址 或 user@地址:端口。第一个是主服务器，其余为备用。使用 SSH 密钥登录。\n\n列表非空时，这台 Mac 上的所有 Claude Code 只能通过这些服务器访问网络。如果都没有响应或 VaultCage 已退出，Claude 将没有网络。清空列表即可关闭此规则并恢复之前的设置。"},
+"One server per line: user@address or user@address:port. The first is the main one, the others are the reserve. Login is by SSH key.\n\nWith a list, Claude on this Mac works only through these servers: Claude Code, the Claude app, the website and editors. If none answers or VaultCage is closed, Claude has no network. macOS will ask for the administrator password once. An empty list turns this off and returns the previous settings.": {
+  "ru": "Один сервер на строку: user@адрес или user@адрес:порт. Первый основной, остальные резервные. Вход по SSH-ключу.\n\nПока список не пуст, Claude на этом Mac работает только через эти серверы: Claude Code, приложение Claude, сайт и редакторы. Если ни один не отвечает или VaultCage закрыта, у Claude нет сети. macOS один раз спросит пароль администратора. Пустой список отключает это правило и возвращает прежние настройки.",
+  "zh": "每行一个服务器：user@地址 或 user@地址:端口。第一个是主服务器，其余为备用。使用 SSH 密钥登录。\n\n列表非空时，这台 Mac 上的 Claude 只能通过这些服务器工作：Claude Code、Claude 应用、网站和编辑器。如果都没有响应或 VaultCage 已退出，Claude 将没有网络。macOS 会要求输入一次管理员密码。清空列表即可关闭此规则并恢复之前的设置。"},
 "This file is damaged and was not changed:": {
   "ru": "Файл повреждён, он не изменён:",
   "zh": "此文件已损坏，未作更改："},
 "Claude goes only through your servers. Open VaultCage and start Claude again.": {
   "ru": "Claude выходит в сеть только через ваши серверы. Откройте VaultCage и запустите Claude снова.",
-  "zh": "Claude 只能通过您的服务器联网。请打开 VaultCage，然后重新启动 Claude。"}
+  "zh": "Claude 只能通过您的服务器联网。请打开 VaultCage，然后重新启动 Claude。"},
+"The direct route is not closed for all programs": {
+  "ru": "Прямой путь закрыт не для всех программ",
+  "zh": "尚未对所有程序关闭直连"},
+"Without the administrator password the rule holds only Claude Code. The Claude app, browsers and editors can still connect directly. Save the list again to repeat.": {
+  "ru": "Без пароля администратора правило действует только на Claude Code. Приложение Claude, браузеры и редакторы ещё могут выйти напрямую. Чтобы повторить, сохраните список ещё раз.",
+  "zh": "没有管理员密码时，此规则只约束 Claude Code。Claude 应用、浏览器和编辑器仍可直连。要重试，请再次保存列表。"},
+"VaultCage closes the direct route to Claude for all programs on this Mac.": {
+  "ru": "VaultCage закроет прямой путь к Claude для всех программ на этом Mac.",
+  "zh": "VaultCage 将对这台 Mac 上的所有程序关闭到 Claude 的直连。"}
 }

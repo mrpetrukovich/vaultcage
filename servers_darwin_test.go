@@ -122,6 +122,9 @@ func TestTunnelReserve(t *testing.T) {
 			t.Fatalf("%s: got %q, want %q", address, got, want)
 		}
 	}
+	if response, err := http.Get("http://" + listener.Addr().String() + "/proxy.pac"); err != nil || response.StatusCode != 200 {
+		t.Fatal(response, err)
+	}
 	step("api.anthropic.com:443", "main hi")
 	step("example.com:443", "403")
 	up["main"].stop()

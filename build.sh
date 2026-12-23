@@ -14,6 +14,7 @@ go test -count=1 ./...
 swiftc mac/Text.swift mac/AutoLock.swift mac/TestAutoLock.swift -o "$work/test-auto"
 "$work/test-auto"
 sh mac/test-launch.sh
+bash mac/test-block.sh
 swiftc -target arm64-apple-macosx14.0 mac/Icon.swift -o "$work/icon"
 "$work/icon" "$work" "$resources/VaultCage.icns"
 cp Info.plist "$app/Contents/Info.plist"
@@ -24,6 +25,7 @@ done
 install -m 755 mac/cage.command "$resources/cage.command"
 install -m 644 mac/cage.sb "$resources/cage.sb"
 install -m 755 mac/only-servers.command "$resources/only-servers.command"
+install -m 755 mac/block.sh "$resources/block.sh"
 install -m 644 mac/net.sb "$resources/net.sb"
 CGO_ENABLED=0 GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$mac/avctl" .
 cp mac/VaultCage.swift "$work/main.swift"
