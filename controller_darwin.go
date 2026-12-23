@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -277,7 +278,45 @@ func volumeUsage(root string) (volumeUsers, error) {
 	if err != nil || warnings.Len() != 0 {
 		return volumeUsers{}, usageUnknown
 	}
-	return parseUsage(data, os.Getpid())
+	users, err := parseUsage(data, os.Getpid())
+	if err != nil {
+		return volumeUsers{}, err
+	}
+	// That scan does not list UNIX sockets, but macOS refuses to eject a disk with an open one.
+	real, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return volumeUsers{}, usageUnknown
+	}
+	cmd = exec.CommandContext(ctx, "/usr/sbin/lsof", "-nPw", "-U", "-Fpcn")
+	cmd.Dir = "/"
+	if data, err = cmd.Output(); err != nil && len(data) == 0 {
+		return volumeUsers{}, usageUnknown
+	}
+	return addSockets(users, data, root, real), nil
+}
+
+// addSockets reads socket paths only to compare them with the volume; they are never shown.
+func addSockets(users volumeUsers, data []byte, roots ...string) volumeUsers {
+	pid, name := 0, ""
+	for _, line := range strings.Split(string(data), "\n") {
+		if line == "" {
+			continue
+		}
+		switch line[0] {
+		case 'p':
+			pid, _ = strconv.Atoi(line[1:])
+			name = ""
+		case 'c':
+			name = holderName(line[1:])
+		case 'n':
+			known := pid == 0 || slices.ContainsFunc(users.holders, func(h holder) bool { return h.PID == pid })
+			if !known && slices.ContainsFunc(roots, func(root string) bool { return strings.HasPrefix(line[1:], root+"/") }) {
+				users.count++
+				users.holders = append(users.holders, holder{pid, name})
+			}
+		}
+	}
+	return users
 }
 
 func parseUsage(data []byte, self int) (volumeUsers, error) {

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -384,5 +385,35 @@ func TestHolders(t *testing.T) {
 	users, err := parseUsage([]byte("p7\ncavctl\nf3\np20\nc2.1.354\nfcwd\np21\ncnode\nfcwd\n"), 7)
 	if err != nil || users.count != 2 || !users.claude || len(users.holders) != 2 || users.holders[0] != (holder{20, "claude"}) || users.holders[1] != (holder{21, "node"}) {
 		t.Fatal(users, err)
+	}
+}
+
+func TestUsageSeesSockets(t *testing.T) {
+	data := []byte("p7\ncssh\nf3\nn/v/a/x.sock\nf4\nn/v/b\np8\ncother\nn/vault2/x\nn->0x1\n")
+	users := addSockets(volumeUsers{}, data, "/v")
+	if users.count != 1 || len(users.holders) != 1 || users.holders[0] != (holder{7, "ssh"}) {
+		t.Fatal(users)
+	}
+	// A real socket in a real folder.
+	dir, err := os.MkdirTemp("/private/tmp", "vs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	socket := exec.Command("/usr/bin/nc", "-lU", dir+"/s")
+	socket.Dir = "/"
+	if err = socket.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { socket.Process.Kill(); socket.Wait() }()
+	for range 50 {
+		if _, err = os.Stat(dir + "/s"); err == nil {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	out, _ := exec.Command("/usr/sbin/lsof", "-nPw", "-U", "-Fpcn").Output()
+	if users = addSockets(volumeUsers{}, out, dir); users.count != 1 || users.holders[0].Name != "nc" {
+		t.Fatal(users)
 	}
 }
